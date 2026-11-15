@@ -44,3 +44,16 @@ def test_normalize():
     ohlc = np.cumsum(np.random.default_rng(0).normal(size=(128, 4)), 0) * 1000 + 5
     ohlc[:, 1] += 3; ohlc[:, 2] -= 3
     assert abs(normalize_window(ohlc)[3].mean()) < 1e-5
+
+
+def test_flip_matches_normalised_flipped_prices(tmp_path):
+    from rtcpd.torch_data import FLIP_CLASS, flip_prices
+    raw, L = _make(tmp_path)
+    ds = WindowDataset(raw, L, window=128, split="train")
+    s = ds.get(("forex", "AAA", "1H"), 80)
+    f = flip_prices(s)
+    ser = ds.series[("forex", "AAA", "1H")]
+    seg = ser.ohlc[80:208]
+    neg = np.stack([-seg[:, 0], -seg[:, 2], -seg[:, 1], -seg[:, 3]], 1)      # flipped O,H,L,C
+    assert np.allclose(normalize_window(neg), f["x"], atol=1e-4)
+    assert f["heatmap"][FLIP_CLASS.index(2)].max() == 1.0                    # class 3 (double top) -> 4 (double bottom)

@@ -44,14 +44,18 @@ class Series:
 
 
 class WindowDataset:
-    def __init__(self, raw_root, labels_dir="labels", window=128, split="train", use_ignore=True, sigma_div=6.0):
+    def __init__(self, raw_root, labels_dir="labels", window=128, split="train", use_ignore=True, sigma_div=6.0,
+                 max_series=None):
         self.W, self.split, self.sigma_div = window, split, sigma_div
         L = Path(labels_dir)
         pats = pd.read_csv(L / "patterns_split.csv", parse_dates=["start_ts", "end_ts"])
         ign = pd.read_csv(L / "ignore_regions.csv", parse_dates=["start_ts", "end_ts"]) if use_ignore else None
         cut = pd.read_csv(L / "split_cutoffs.csv", parse_dates=["val_start", "test_start"]).set_index(["market", "asset"])
         self.series: dict[tuple, Series] = {}
-        for (m, a, tf), g in pats.groupby(["market", "asset", "tf"]):
+        groups = list(pats.groupby(["market", "asset", "tf"]))
+        if max_series and max_series < len(groups):            # evenly spaced subset (debugging on small machines)
+            groups = [groups[int(i)] for i in np.linspace(0, len(groups) - 1, max_series)]
+        for (m, a, tf), g in groups:
             df = read_ohlc(raw_path(raw_root, MARKETS[m], a, tf))
             idx = df.index
             v, t = cut.loc[(m, a), "val_start"], cut.loc[(m, a), "test_start"]
