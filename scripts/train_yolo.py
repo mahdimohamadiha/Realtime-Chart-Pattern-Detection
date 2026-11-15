@@ -7,7 +7,7 @@ time-IoU AP protocol as the 1D model (sliding windows over the raw val series ->
 
 Only the val split is used here. The test split is never touched by this script.
 """
-import argparse, json, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +22,7 @@ from rtcpd.yolo_data import build  # noqa: E402
 
 def make_predictor(yolo, ds, size, stride, conf, batch, device, max_det=3000):
     px = size // ds.W
+    prog = {"n": 0, "t0": time.time()}
 
     def predict(key):
         s = ds.series[key]; lo, hi = s.seg[ds.split]
@@ -41,11 +42,26 @@ def make_predictor(yolo, ds, size, stride, conf, batch, device, max_det=3000):
                 for a, e, c, sc in zip(st[ok], en[ok], b.cls.cpu().numpy()[ok], b.conf.cpu().numpy()[ok]):
                     out["start"].append(a); out["end"].append(e); out["cls"].append(int(c)); out["score"].append(float(sc))
         det = {"start": np.array(out["start"]), "end": np.array(out["end"]), "cls": np.array(out["cls"], int), "score": np.array(out["score"])}
+        prog["n"] += 1
+        print(f"  eval series {prog['n']}/{len(ds.series)} {key} windows={len(wins)} dets={len(det['score'])} elapsed={time.time() - prog['t0']:.0f}s", flush=True)
         det = nms_1d(det, 0.5)
         if len(det["score"]) > max_det:                                                    # keep the evaluation tractable
             top = np.argsort(-det["score"])[:max_det]; det = {k: v[top] for k, v in det.items()}
         return det
     return predict
+
+
+def run_eval(weights, a, dev, outdir):
+    from ultralytics import YOLO
+    t0 = time.time()
+    va = WindowDataset(a.raw, "labels", 128, "val", max_series=a.max_series)
+    pred = make_predictor(YOLO(str(weights)), va, a.imgsz, a.eval_stride, a.conf, 64, dev, a.max_det)
+    m = evaluate(None, va, predict_fn=pred, max_series=a.eval_max_series)
+    m["eval_seconds"] = round(time.time() - t0, 1)
+    Path(outdir).mkdir(parents=True, exist_ok=True)
+    (Path(outdir) / "val_metrics.json").write_text(json.dumps(m, indent=1))
+    print("VAL", json.dumps({k: v for k, v in m.items() if k != "ap_per_class"}), flush=True)
+    print(json.dumps(m["ap_per_class"]), flush=True)
 
 
 def main():
@@ -57,7 +73,7 @@ def main():
     ap.add_argument("--n-shift", type=int, default=2); ap.add_argument("--bg-ratio", type=float, default=1.0)
     ap.add_argument("--max-series", type=int, default=None); ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--data-dir", default="/tmp/yolo_data"); ap.add_argument("--reuse-data", action="store_true")
-    ap.add_argument("--no-eval", action="store_true"); ap.add_argument("--eval-stride", type=int, default=16)
+    ap.add_argument("--no-eval", action="store_true"); ap.add_argument("--eval-only", action="store_true"); ap.add_argument("--weights", default=None); ap.add_argument("--eval-stride", type=int, default=16)
     ap.add_argument("--eval-max-series", type=int, default=None)
     ap.add_argument("--conf", type=float, default=0.02); ap.add_argument("--max-det", type=int, default=3000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
@@ -65,6 +81,9 @@ def main():
     from ultralytics import YOLO
     dev = "0" if torch.cuda.is_available() else "cpu"
     project = Path("runs/yolo").resolve()
+    if a.eval_only:
+        run_eval(a.weights, a, dev, project / a.name)
+        sys.stdout.flush(); os._exit(0)                      # make sure no worker thread keeps the process alive
     if not (a.reuse_data and (Path(a.data_dir) / "data.yaml").exists()):
         yaml = build(a.raw, a.data_dir, n_shift=(a.n_shift, 1), bg_ratio=a.bg_ratio, seed=a.seed, max_series=a.max_series)
     else:
@@ -97,16 +116,8 @@ def main():
     print(f"training segment ended at epoch {last_ep}", flush=True)
     if a.no_eval or (a.stop_after and last_ep < a.epochs):
         return
-    t0 = time.time()
-    best = YOLO(str(wdir / "best.pt"))
-    va = WindowDataset(a.raw, "labels", 128, "val", max_series=a.max_series)
-    pred = make_predictor(best, va, a.imgsz, a.eval_stride, a.conf, 64, dev, a.max_det)
-    m = evaluate(None, va, predict_fn=pred, max_series=a.eval_max_series)
-    m["eval_seconds"] = round(time.time() - t0, 1)
-    (project / a.name / "val_metrics.json").write_text(json.dumps(m, indent=1))
-    print("VAL", json.dumps({k: v for k, v in m.items() if k != "ap_per_class"}), flush=True)
-    print(json.dumps(m["ap_per_class"]), flush=True)
-
+    run_eval(wdir / "best.pt", a, dev, project / a.name)
+    sys.stdout.flush(); os._exit(0)
 
 if __name__ == "__main__":
     main()
