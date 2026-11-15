@@ -11,7 +11,7 @@ located back on the raw series of their (asset, timeframe).
 
 ## Status
 - [x] Step 1: data aggregation, label boxes on raw series, chronological split
-- [ ] Step 2: windowed dataset + EDA
+- [x] Step 2: windowed dataset (W=128, 1D fully-convolutional targets) + EDA
 - [ ] Step 3: baseline (classify every window + NMS)
 - [ ] Step 4: real detector (1D detection head)
 - [ ] Step 5: evaluation (mAP over time-IoU, latency)
