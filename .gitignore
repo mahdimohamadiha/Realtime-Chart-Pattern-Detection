@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+# raw time series and large derived artefacts are never committed
+data/*
+!data/README.md
+runs/
+*.pt
+*.onnx
