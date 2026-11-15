@@ -59,6 +59,7 @@ def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=N
     n_gt = np.zeros(NUM_CLASSES, int)
     per = {c: {"score": [], "tp": [[] for _ in IOU_THRS]} for c in range(NUM_CLASSES)}
     loc_err, wid_ratio, n_det = [], [], 0
+    per_series = {}
     for key in keys:
         s = ds.series[key]
         det = predict_fn(key) if predict_fn else predict_series(model, ds, key, stride, thr=thr, device=device)
@@ -66,6 +67,9 @@ def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=N
         for _, _, c in gt:
             n_gt[c] += 1
         n_det += len(det["score"])
+        ser = {c: {"score": [], "tp": [], "n_gt": 0} for c in range(NUM_CLASSES)}
+        for _, _, c in gt:
+            ser[c]["n_gt"] += 1
         for c in range(NUM_CLASSES):
             m = det["cls"] == c
             ds_, de_, sc = det["start"][m], det["end"][m], det["score"][m]
@@ -87,6 +91,8 @@ def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=N
                     else:                                   # unmatched: FP, unless it sits on an unlabelled real pattern
                         per[c]["tp"][ti].append(None if is_ign else 0.0)
                 per[c]["score"].append(sc[i])
+                ser[c]["score"].append(float(sc[i])); ser[c]["tp"].append(per[c]["tp"][0][-1])
+        per_series["|".join(key)] = ser
     ap = np.full((NUM_CLASSES, len(IOU_THRS)), np.nan)
     for c in range(NUM_CLASSES):
         for ti in range(len(IOU_THRS)):
@@ -96,5 +102,23 @@ def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=N
     return {"AP50": float(np.nanmean(ap[:, 0])), "AP75": float(np.nanmean(ap[:, 5])), "mAP": float(np.nanmean(ap)),
             "ap_per_class": {CLASSES[c + 1][1]: float(ap[c, 0]) for c in range(NUM_CLASSES)},
             "n_gt": n_gt.tolist(), "n_det": n_det,
+            "per_series_iou50": per_series,
             "center_err_bars": float(np.median(loc_err)) if loc_err else float("nan"),
             "width_ratio": float(np.median(wid_ratio)) if wid_ratio else float("nan")}
+
+
+def bootstrap_ap50(per_series: dict, n_boot: int = 1000, seed: int = 0):
+    """Cluster bootstrap over series: macro AP50 with a 95% interval (patterns of one series are not independent)."""
+    keys = list(per_series); rng = np.random.default_rng(seed); vals = []
+    def macro(ks):
+        aps = []
+        for c in range(NUM_CLASSES):
+            sc = [x for k in ks for x in per_series[k][c]["score"]]
+            tp = [x for k in ks for x in per_series[k][c]["tp"]]
+            keep = [i for i, v in enumerate(tp) if v is not None]
+            aps.append(average_precision([sc[i] for i in keep], [tp[i] for i in keep], sum(per_series[k][c]["n_gt"] for k in ks)))
+        return np.nanmean(aps)
+    point = macro(keys)
+    for _ in range(n_boot):
+        vals.append(macro([keys[i] for i in rng.integers(0, len(keys), len(keys))]))
+    return float(point), float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))

@@ -13,7 +13,7 @@ def _make(tmp_path):
         d / "AAA_1H.csv", sep="\t", index=False)
     L = tmp_path / "labels"; L.mkdir()
     pat = lambda a, b, c, sp: dict(market="forex", asset="AAA", tf="1H", class_id=c, start_ts=idx[a], end_ts=idx[b],
-                                   n_bars=b - a + 1, split=sp, file_name=f"{a}")
+                                   n_bars=b - a + 1, split=sp, file_name=f"{a}", price_lo=99.0, price_hi=101.0)
     pd.DataFrame([pat(100, 129, 3, "train"), pat(300, 340, 7, "train"), pat(800, 830, 1, "test")]).to_csv(
         L / "patterns_split.csv", index=False)
     pd.DataFrame([dict(market="forex", asset="AAA", tf="1H", class_id=4, start_ts=idx[150], end_ts=idx[170],
