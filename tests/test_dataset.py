@@ -57,3 +57,11 @@ def test_flip_matches_normalised_flipped_prices(tmp_path):
     neg = np.stack([-seg[:, 0], -seg[:, 2], -seg[:, 1], -seg[:, 3]], 1)      # flipped O,H,L,C
     assert np.allclose(normalize_window(neg), f["x"], atol=1e-4)
     assert f["heatmap"][FLIP_CLASS.index(2)].max() == 1.0                    # class 3 (double top) -> 4 (double bottom)
+
+
+def test_nms_1d():
+    from rtcpd.decode import nms_1d
+    det = {"start": np.array([0., 1., 50., 0.]), "end": np.array([30., 31., 80., 30.]),
+           "cls": np.array([0, 0, 0, 1]), "score": np.array([.9, .8, .7, .6])}
+    out = nms_1d(det)
+    assert set(zip(out["cls"].tolist(), out["score"].tolist())) == {(0, .9), (0, .7), (1, .6)}   # near-duplicate removed, other class kept

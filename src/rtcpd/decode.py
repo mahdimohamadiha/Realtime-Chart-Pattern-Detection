@@ -39,16 +39,24 @@ def iou_1d(s1, e1, s2, e2):
 
 
 def nms_1d(det: dict, iou_thr: float = 0.5) -> dict:
-    """Class-wise temporal NMS (different classes never suppress each other: patterns nest)."""
-    if len(det["score"]) == 0:
+    """Class-wise temporal NMS (different classes never suppress each other: patterns nest).
+
+    Greedy by score; each kept box suppresses all remaining same-class boxes in one vectorised step,
+    so the cost is O(kept * n) instead of O(n^2) Python iterations.
+    """
+    n = len(det["score"])
+    if n == 0:
         return det
-    order = np.argsort(-det["score"]); keep = []
-    for i in order:
-        ok = True
-        for j in keep:
-            if det["cls"][j] == det["cls"][i] and iou_1d(det["start"][i], det["end"][i], det["start"][j], det["end"][j]) >= iou_thr:
-                ok = False; break
-        if ok:
-            keep.append(i)
-    keep = np.array(keep, dtype=int)
+    keep = []
+    for c in np.unique(det["cls"]):
+        idx = np.where(det["cls"] == c)[0]
+        idx = idx[np.argsort(-det["score"][idx])]
+        st, en = det["start"][idx], det["end"][idx]
+        alive = np.ones(len(idx), bool)
+        while alive.any():
+            i = int(np.argmax(alive))                        # highest-scoring alive box (idx is sorted)
+            keep.append(idx[i])
+            alive &= iou_1d(st[i], en[i], st, en) < iou_thr
+            alive[i] = False
+    keep = np.array(sorted(keep), dtype=int)
     return {k: v[keep] for k, v in det.items()}

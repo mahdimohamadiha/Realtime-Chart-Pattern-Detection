@@ -22,4 +22,4 @@ def detection_loss(out, batch, w_size: float = 1.0, w_off: float = 1.0):
     l_w = (F.l1_loss(logw, batch["logw"], reduction="none") * m).sum() / n
     l_o = (F.l1_loss(off, batch["offset"], reduction="none") * m).sum() / n
     total = l_hm + w_size * l_w + w_off * l_o           # width is regressed in log units
-    return total, {"hm": float(l_hm), "w": float(l_w), "off": float(l_o)}
+    return total, {"hm": l_hm.item(), "w": l_w.item(), "off": l_o.item()}
