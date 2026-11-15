@@ -25,6 +25,7 @@ Protocol: time-IoU AP over sliding windows (stride 16) of the raw series; unmatc
 |---|---|---|---|---|---|
 | 1D CenterNet (baseline) | 0.324 | [0.290, 0.391] | 0.317 | 0.269 | 1.0 |
 | 1D CenterNet + noise/time-warp (selected on val) | 0.314 | [0.282, 0.377] | 0.307 | 0.262 | 0.6 |
+| YOLOv8s, pretrained | 0.261 | [0.234, 0.319] | 0.259 | 0.252 | 0.3 |
 
 ### Per-class AP50, test
 
@@ -32,6 +33,7 @@ Protocol: time-IoU AP over sliding windows (stride 16) of the raw series; unmatc
 |---|---|---|---|---|---|---|---|---|
 | 1D CenterNet (baseline) | 0.502 | 0.386 | 0.413 | 0.359 | 0.197 | 0.303 | 0.180 | 0.250 |
 | 1D CenterNet + noise/time-warp (selected on val) | 0.417 | 0.396 | 0.394 | 0.367 | 0.222 | 0.224 | 0.248 | 0.248 |
+| YOLOv8s, pretrained | 0.186 | 0.237 | 0.342 | 0.410 | 0.246 | 0.171 | 0.223 | 0.270 |
 | #patterns | 46 | 63 | 44 | 51 | 54 | 39 | 35 | 42 |
 
 ### Image-level evaluation (random val windows, 2-D IoU)
