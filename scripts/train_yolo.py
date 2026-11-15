@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rtcpd.dataset import WindowDataset  # noqa: E402
 from rtcpd.decode import nms_1d  # noqa: E402
-from rtcpd.metrics import evaluate  # noqa: E402
+from rtcpd.metrics import bootstrap_ap50, evaluate  # noqa: E402
 from rtcpd.render import render_window  # noqa: E402
 from rtcpd.yolo_data import build  # noqa: E402
 
@@ -51,16 +51,19 @@ def make_predictor(yolo, ds, size, stride, conf, batch, device, max_det=3000):
     return predict
 
 
-def run_eval(weights, a, dev, outdir):
+def run_eval(weights, a, dev, outdir, split="val"):
     from ultralytics import YOLO
     t0 = time.time()
-    va = WindowDataset(a.raw, "labels", 128, "val", max_series=a.max_series)
+    va = WindowDataset(a.raw, "labels", 128, split, max_series=a.max_series)
     pred = make_predictor(YOLO(str(weights)), va, a.imgsz, a.eval_stride, a.conf, 64, dev, a.max_det)
     m = evaluate(None, va, predict_fn=pred, max_series=a.eval_max_series)
     m["eval_seconds"] = round(time.time() - t0, 1)
+    ps = m.pop("per_series_iou50")
+    m["AP50_bootstrap"] = dict(zip(("point", "ci_low", "ci_high"), bootstrap_ap50(ps)))
+    m["split"] = split
     Path(outdir).mkdir(parents=True, exist_ok=True)
-    (Path(outdir) / "val_metrics.json").write_text(json.dumps(m, indent=1))
-    print("VAL", json.dumps({k: v for k, v in m.items() if k != "ap_per_class"}), flush=True)
+    (Path(outdir) / f"{split}_metrics.json").write_text(json.dumps(m, indent=1))
+    print(split.upper(), json.dumps({k: v for k, v in m.items() if k != "ap_per_class"}), flush=True)
     print(json.dumps(m["ap_per_class"]), flush=True)
 
 
@@ -73,7 +76,7 @@ def main():
     ap.add_argument("--n-shift", type=int, default=2); ap.add_argument("--bg-ratio", type=float, default=1.0)
     ap.add_argument("--max-series", type=int, default=None); ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--data-dir", default="/tmp/yolo_data"); ap.add_argument("--reuse-data", action="store_true")
-    ap.add_argument("--no-eval", action="store_true"); ap.add_argument("--eval-only", action="store_true"); ap.add_argument("--weights", default=None); ap.add_argument("--eval-stride", type=int, default=16)
+    ap.add_argument("--no-eval", action="store_true"); ap.add_argument("--eval-only", action="store_true"); ap.add_argument("--split", default="val", choices=["val", "test"]); ap.add_argument("--allow-test", action="store_true"); ap.add_argument("--weights", default=None); ap.add_argument("--eval-stride", type=int, default=16)
     ap.add_argument("--eval-max-series", type=int, default=None)
     ap.add_argument("--conf", type=float, default=0.02); ap.add_argument("--max-det", type=int, default=3000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
@@ -81,8 +84,10 @@ def main():
     from ultralytics import YOLO
     dev = "0" if torch.cuda.is_available() else "cpu"
     project = Path("runs/yolo").resolve()
+    if a.split == "test" and not a.allow_test:
+        raise SystemExit("test split is reserved for the final evaluation: pass --allow-test explicitly")
     if a.eval_only:
-        run_eval(a.weights, a, dev, project / a.name)
+        run_eval(a.weights, a, dev, project / a.name, a.split)
         sys.stdout.flush(); os._exit(0)                      # make sure no worker thread keeps the process alive
     if not (a.reuse_data and (Path(a.data_dir) / "data.yaml").exists()):
         yaml = build(a.raw, a.data_dir, n_shift=(a.n_shift, 1), bg_ratio=a.bg_ratio, seed=a.seed, max_series=a.max_series)
