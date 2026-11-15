@@ -8,7 +8,7 @@ on rendered candles (trained 30 epochs; protocol-comparable evaluation `y8s-eval
 
 ## Phase 0 - finish measuring what we have (now)
 - [ ] `y8s-eval`: YOLOv8s on the sliding-window protocol (comparable to c64).
-- [ ] `scripts/eval_images.py`: image-level protocol = what a trader sees: ~2,000 RANDOM val windows (not only windows
+- [ ] `scripts/eval_images.py`: image-level protocol = what a trader sees: ~20,000 RANDOM val windows (not only windows
       containing a pattern), 2-D IoU mAP, ignore-handling for unselected detector hits.
 - [ ] `scripts/benchmark_speed.py`: ms/image for yolov8n/s on T4 and CPU (batch 1 and batch 16), render time included.
 
