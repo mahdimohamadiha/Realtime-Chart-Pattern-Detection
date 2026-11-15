@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--no-flip", action="store_true"); ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--eval-every", type=int, default=5); ap.add_argument("--max-series", type=int, default=None)
     ap.add_argument("--final-test", action="store_true"); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--resume", default=None, help="last.pt to continue from (model, optimiser, schedule, log)")
+    ap.add_argument("--stop-after", type=int, default=None, help="stop (and save last.pt) after this epoch; resume later")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -46,8 +48,14 @@ def main():
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=steps, pct_start=0.1)
     mk = lambda d, sh: torch.utils.data.DataLoader(d, a.batch, shuffle=sh, num_workers=a.workers, drop_last=False)
     to = lambda b: {k: v.to(dev) for k, v in b.items()}
-    log, best = [], -1.0
-    for ep in range(1, a.epochs + 1):
+    log, best, start = [], -1.0, 1
+    if a.resume:
+        ck = torch.load(a.resume, map_location=dev)
+        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
+        log, best, start = ck["log"], ck["best"], ck["epoch"] + 1
+        print(f"resumed from {a.resume} at epoch {ck['epoch']} (best mAP {best:.4f})", flush=True)
+    last_ep = min(a.epochs, a.stop_after or a.epochs)
+    for ep in range(start, last_ep + 1):
         t0 = time.time(); ttr.set_epoch(ep); model.train(); tl = []
         for b in mk(ttr, True):
             b = to(b); loss, parts = detection_loss(model(b["x"]), b)
@@ -63,9 +71,14 @@ def main():
             rec.update({"val_AP50": m["AP50"], "val_AP75": m["AP75"], "val_mAP": m["mAP"]})
             if m["mAP"] > best:
                 best = m["mAP"]; torch.save({"model": model.state_dict(), "args": vars(a), "epoch": ep}, out / "best.pt")
+                rec["new_best"] = True
                 (out / "val_metrics.json").write_text(json.dumps(m, indent=1))
         log.append(rec); print(json.dumps(rec), flush=True)
         (out / "log.json").write_text(json.dumps(log, indent=1))
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                    "epoch": ep, "best": best, "log": log, "args": vars(a)}, out / "last.pt")
+    if last_ep < a.epochs:
+        print(f"stopped after epoch {last_ep} of {a.epochs}; resume with --resume", flush=True); return
     if a.final_test:
         ck = torch.load(out / "best.pt", map_location=dev); model.load_state_dict(ck["model"])
         te = WindowDataset(a.raw, "labels", a.window, "test", max_series=a.max_series)

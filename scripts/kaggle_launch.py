@@ -38,7 +38,9 @@ sys.exit(r.returncode)
 
 def build_code_tgz(dst: Path):
     with tarfile.open(dst / "code.tgz", "w:gz") as t:
-        for item in ("src", "scripts", "labels", "pyproject.toml"):
+        for item in ("src", "scripts", "labels", "pyproject.toml", "results"):
+            if not (ROOT / item).exists():
+                continue
             t.add(ROOT / item, arcname=item, filter=lambda ti: None if "__pycache__" in ti.name or ti.name.endswith(".egg-info") else ti)
 
 
@@ -59,22 +61,27 @@ def main():
     ap = argparse.ArgumentParser(usage="%(prog)s --name NAME [--no-wait] -- <train.py args>")
     ap.add_argument("--name", required=True); ap.add_argument("--no-wait", action="store_true")
     ap.add_argument("--cpu", action="store_true", help="run without GPU")
+    ap.add_argument("--slug", default=None, help="kernel slug suffix (default: the run name)")
+    ap.add_argument("--no-upload", action="store_true", help="reuse the already uploaded rtcpd-code dataset")
     a, rest = ap.parse_known_args()
     rest = [r for r in rest if r != "--"]
     user = K.me()
     with tempfile.TemporaryDirectory() as td:
-        td = Path(td); build_code_tgz(td)
+        td = Path(td)
+        if not a.no_upload:
+            build_code_tgz(td)
         found = K.call("GET", "/datasets/list", params={"group": "my", "search": "rtcpd-code", "pageSize": 20})
         exists = any(d.get("ref") == f"{user}/rtcpd-code" for d in found)
-        K.dataset_create(td, "rtcpd-code", "RTCPD code and labels", user, new_version_notes=("update " + time.strftime("%F %T")) if exists else None)
-        wait_dataset("rtcpd-code", user)
+        if not a.no_upload:
+            K.dataset_create(td, "rtcpd-code", "RTCPD code and labels", user, new_version_notes=("update " + time.strftime("%F %T")) if exists else None)
+            wait_dataset("rtcpd-code", user)
         runner = td / "runner.py"; runner.write_text(RUNNER.replace("{ARGS!r}", repr(["--name", a.name] + rest)))
-        ref = K.push(runner, f"rtcpd-{a.name}", gpu=not a.cpu, internet=False,
+        ref = K.push(runner, f"rtcpd-{a.slug or a.name}", gpu=not a.cpu, internet=False,
                      datasets=[f"{user}/rtcpd-code", f"{user}/rtcpd-raw-data"], user=user)
     if a.no_wait:
         print("started", ref); return
     st = K.wait(ref, poll=30)
-    K.output(ref, ROOT / "runs" / "kaggle" / a.name)
+    K.output(ref, ROOT / "runs" / "kaggle" / (a.slug or a.name))
     print("final status:", st)
 
 
