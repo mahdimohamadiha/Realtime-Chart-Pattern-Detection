@@ -7,12 +7,14 @@ Protocol: time-IoU AP over sliding windows (stride 16) of the raw series; unmatc
 | Method | AP50 | 95% CI (AP50) | AP75 | mAP | det. center err (bars) |
 |---|---|---|---|---|---|
 | 1D CenterNet (c64) | 0.348 | [0.313, 0.403] | 0.339 | 0.297 | 0.5 |
+| YOLOv8s, pretrained | 0.273 | - | 0.271 | 0.266 | 0.3 |
 
 ### Per-class AP50, validation
 
 | Method | v_top | v_bottom | double_top | double_bottom | triple_top | triple_bottom | head_shoulders | inverse_head_shoulders |
 |---|---|---|---|---|---|---|---|---|
 | 1D CenterNet (c64) | 0.485 | 0.527 | 0.388 | 0.271 | 0.200 | 0.257 | 0.283 | 0.373 |
+| YOLOv8s, pretrained | 0.390 | 0.340 | 0.262 | 0.206 | 0.179 | 0.168 | 0.218 | 0.419 |
 | #patterns | 62 | 63 | 55 | 44 | 47 | 46 | 55 | 54 |
 
 ### Speed (one chart, render + detection)
