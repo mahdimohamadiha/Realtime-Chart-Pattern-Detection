@@ -40,6 +40,7 @@ class Series:
     seg: dict                   # split -> (first_bar, last_bar_exclusive)
     boxes: np.ndarray           # [P,3] int: start_bar, end_bar_inclusive, class_idx (0-based), labelled patterns of any split
     box_split: list
+    box_prices: np.ndarray      # [P,2] price_lo, price_hi of every box (for 2-D boxes)
     ign: np.ndarray             # [Q,3] int: start_bar, end_bar_inclusive, class_idx (unselected detector hits)
 
 
@@ -70,7 +71,7 @@ class WindowDataset:
                     s = idx.searchsorted(gi.start_ts); e = idx.searchsorted(gi.end_ts, side="right") - 1
                     q = np.stack([s, e, gi.class_id.to_numpy() - 1], 1).astype(np.int64)
             self.series[(m, a, tf)] = Series((m, a, tf), df[["Open", "High", "Low", "Close"]].to_numpy(float), idx,
-                                             seg, boxes, g["split"].tolist(), q)
+                                             seg, boxes, g["split"].tolist(), g[["price_lo", "price_hi"]].to_numpy(float), q)
 
     # ---------------------------------------------------------------- window enumeration
     def sliding(self, stride: int = 16):

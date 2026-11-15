@@ -46,9 +46,10 @@ def average_precision(scores, tp, n_gt):
     return float(np.mean([prec[i] if i < len(prec) else 0.0 for i in idx]))
 
 
-def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=None, max_series=None):
+def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=None, max_series=None, predict_fn=None):
     """AP per class at IoU 0.5..0.95 over all series of the split.
 
+    `predict_fn(key) -> {start,end,cls,score}` (absolute bars) replaces the built-in 1D model (used for YOLO).
     Detections that overlap (IoU>=0.5, same class) an *unselected detector hit* are ignored (neither TP nor FP):
     those are probably real but unlabelled patterns.
     """
@@ -60,7 +61,7 @@ def evaluate(model, ds: WindowDataset, stride=16, thr=0.05, device="cpu", keys=N
     loc_err, wid_ratio, n_det = [], [], 0
     for key in keys:
         s = ds.series[key]
-        det = predict_series(model, ds, key, stride, thr=thr, device=device)
+        det = predict_fn(key) if predict_fn else predict_series(model, ds, key, stride, thr=thr, device=device)
         gt = [(b0, b1, c) for (b0, b1, c), sp in zip(s.boxes, s.box_split) if sp == ds.split]
         for _, _, c in gt:
             n_gt[c] += 1

@@ -28,7 +28,9 @@ os.makedirs("/kaggle/working/runs", exist_ok=True)
 repo = W + "/repo"
 if not os.path.exists(repo + "/runs"): os.symlink("/kaggle/working/runs", repo + "/runs")
 env = dict(os.environ, PYTHONPATH=repo + "/src", PYTHONUNBUFFERED="1")
-cmd = [sys.executable, "scripts/train.py", "--raw", W + "/raw"] + {ARGS!r}
+for pkg in {PIP!r}:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=True)
+cmd = [sys.executable, "scripts/{SCRIPT}", "--raw", W + "/raw"] + {ARGS!r}
 print("RUN", cmd, flush=True)
 r = subprocess.run(cmd, cwd=repo, env=env)
 print("train.py exit code", r.returncode, flush=True)
@@ -66,6 +68,9 @@ def main():
     ap = argparse.ArgumentParser(usage="%(prog)s --name NAME [--no-wait] -- <train.py args>")
     ap.add_argument("--name", required=True); ap.add_argument("--no-wait", action="store_true")
     ap.add_argument("--cpu", action="store_true", help="run without GPU")
+    ap.add_argument("--script", default="train.py", help="script in scripts/ to run (train.py or train_yolo.py)")
+    ap.add_argument("--pip", action="append", default=[], help="package to pip install in the kernel (needs internet)")
+    ap.add_argument("--internet", action="store_true", help="enable internet in the kernel (pip, pretrained weights)")
     ap.add_argument("--slug", default=None, help="kernel slug suffix (default: the run name)")
     ap.add_argument("--no-upload", action="store_true", help="reuse the already uploaded rtcpd-code dataset")
     a, rest = ap.parse_known_args()
@@ -81,8 +86,9 @@ def main():
             before = dataset_version("rtcpd-code", user) if exists else -1
             K.dataset_create(td, "rtcpd-code", "RTCPD code and labels", user, new_version_notes=("update " + time.strftime("%F %T")) if exists else None)
             wait_dataset("rtcpd-code", user, before)
-        runner = td / "runner.py"; runner.write_text(RUNNER.replace("{ARGS!r}", repr(["--name", a.name] + rest)))
-        ref = K.push(runner, f"rtcpd-{a.slug or a.name}", gpu=not a.cpu, internet=False,
+        runner = td / "runner.py"; runner.write_text(RUNNER.replace("{ARGS!r}", repr(["--name", a.name] + rest))
+                          .replace("{PIP!r}", repr(a.pip)).replace("{SCRIPT}", a.script))
+        ref = K.push(runner, f"rtcpd-{a.slug or a.name}", gpu=not a.cpu, internet=a.internet,
                      datasets=[f"{user}/rtcpd-code", f"{user}/rtcpd-raw-data"], user=user)
     if a.no_wait:
         print("started", ref); return
