@@ -20,7 +20,7 @@ from rtcpd.render import render_window  # noqa: E402
 from rtcpd.yolo_data import build  # noqa: E402
 
 
-def make_predictor(yolo, ds, size, stride, conf, batch, device):
+def make_predictor(yolo, ds, size, stride, conf, batch, device, max_det=3000):
     px = size // ds.W
 
     def predict(key):
@@ -41,7 +41,10 @@ def make_predictor(yolo, ds, size, stride, conf, batch, device):
                 for a, e, c, sc in zip(st[ok], en[ok], b.cls.cpu().numpy()[ok], b.conf.cpu().numpy()[ok]):
                     out["start"].append(a); out["end"].append(e); out["cls"].append(int(c)); out["score"].append(float(sc))
         det = {"start": np.array(out["start"]), "end": np.array(out["end"]), "cls": np.array(out["cls"], int), "score": np.array(out["score"])}
-        return nms_1d(det, 0.5)
+        det = nms_1d(det, 0.5)
+        if len(det["score"]) > max_det:                                                    # keep the evaluation tractable
+            top = np.argsort(-det["score"])[:max_det]; det = {k: v[top] for k, v in det.items()}
+        return det
     return predict
 
 
@@ -55,7 +58,8 @@ def main():
     ap.add_argument("--max-series", type=int, default=None); ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--data-dir", default="/tmp/yolo_data"); ap.add_argument("--reuse-data", action="store_true")
     ap.add_argument("--no-eval", action="store_true"); ap.add_argument("--eval-stride", type=int, default=16)
-    ap.add_argument("--eval-max-series", type=int, default=None); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--eval-max-series", type=int, default=None)
+    ap.add_argument("--conf", type=float, default=0.02); ap.add_argument("--max-det", type=int, default=3000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     import torch
     from ultralytics import YOLO
@@ -96,7 +100,7 @@ def main():
     t0 = time.time()
     best = YOLO(str(wdir / "best.pt"))
     va = WindowDataset(a.raw, "labels", 128, "val", max_series=a.max_series)
-    pred = make_predictor(best, va, a.imgsz, a.eval_stride, 0.001, 64, dev)
+    pred = make_predictor(best, va, a.imgsz, a.eval_stride, a.conf, 64, dev, a.max_det)
     m = evaluate(None, va, predict_fn=pred, max_series=a.eval_max_series)
     m["eval_seconds"] = round(time.time() - t0, 1)
     (project / a.name / "val_metrics.json").write_text(json.dumps(m, indent=1))
