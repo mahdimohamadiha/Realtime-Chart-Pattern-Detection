@@ -82,43 +82,67 @@ class WindowDataset:
             out += [(k, w) for w in range(lo, hi - self.W + 1, stride)]
         return out
 
-    def pattern_windows(self, rng: np.random.Generator, margin: int = 2):
-        """One window per labelled pattern of the split, at a random position with the pattern fully inside."""
+    def pattern_windows(self, rng: np.random.Generator, margin: int = 2, warp=(1.0, 1.0)):
+        """One window per labelled pattern of the split, at a random position with the pattern fully inside.
+        Returns (key, w0) or, when warp != (1, 1), (key, w0, span) with span = W * U(warp)."""
         out = []
+        warped = warp != (1.0, 1.0)
         for k, s in self.series.items():
             lo, hi = s.seg[self.split]
             for (b0, b1, _), sp in zip(s.boxes, s.box_split):
                 if sp != self.split:
                     continue
-                w_lo, w_hi = max(lo, b1 + 1 + margin - self.W), min(hi - self.W, b0 - margin)
+                span = int(round(self.W * rng.uniform(*warp))) if warped else self.W
+                w_lo, w_hi = max(lo, b1 + 1 + margin - span), min(hi - span, b0 - margin)
                 if w_hi >= w_lo:
-                    out.append((k, int(rng.integers(w_lo, w_hi + 1))))
+                    w0 = int(rng.integers(w_lo, w_hi + 1))
+                    out.append((k, w0, span) if warped else (k, w0))
         return out
 
     # ---------------------------------------------------------------- one sample
-    def get(self, key, w0: int) -> dict:
+    def get(self, key, w0: int, span: int | None = None) -> dict:
+        """Window of W output positions covering `span` source bars from w0 (span=W: the plain window).
+
+        span != W is a time-warp augmentation: the bars are linearly resampled to W positions and the boxes are
+        rescaled accordingly (a pattern of 30 bars seen through span=60 looks 15 bars wide).
+        """
         s, W, C = self.series[key], self.W, NUM_CLASSES
+        span = span or W
+        sc = W / span
         lo, hi = s.seg[self.split]
-        assert lo <= w0 and w0 + W <= hi, "window leaves its split segment"
+        assert lo <= w0 and w0 + span <= hi, "window leaves its split segment"
         hm = np.zeros((C, W), np.float32); logw = np.zeros(W, np.float32)
         off = np.zeros(W, np.float32); reg = np.zeros(W, np.float32); hm_mask = np.ones((C, W), np.float32)
         x = np.arange(W, dtype=np.float32)
+
+        def edges(b0, b1):                                     # box edges in output coordinates
+            return (b0 - w0) * sc, (b1 + 1 - w0) * sc
+
+        def mask_span(c, b0, b1):
+            l, r = edges(b0, b1)
+            hm_mask[c, max(int(np.floor(l)), 0):min(int(np.ceil(r)) - 1, W - 1) + 1] = 0.0
+
         for (b0, b1, c), sp in zip(s.boxes, s.box_split):
-            if sp != self.split or b1 < w0 or b0 >= w0 + W:
+            if sp != self.split or b1 < w0 or b0 >= w0 + span:
                 continue
-            if b0 >= w0 and b1 < w0 + W:                       # fully inside -> positive
-                width = b1 - b0 + 1
-                ctr = (b0 + b1) / 2.0 - w0
-                i = int(round(ctr))
+            if b0 >= w0 and b1 < w0 + span:                    # fully inside -> positive
+                l, r = edges(b0, b1)
+                width = r - l
+                ctr = (l + r) / 2.0 - 0.5
+                i = min(max(int(round(ctr)), 0), W - 1)
                 sig = max(1.0, width / self.sigma_div)
                 hm[c] = np.maximum(hm[c], np.exp(-((x - i) ** 2) / (2 * sig ** 2)))
                 hm[c, i] = 1.0; logw[i] = np.log(width); off[i] = ctr - i; reg[i] = 1.0
             else:                                              # cut by the edge -> do not train as background
-                hm_mask[c, max(b0 - w0, 0):min(b1 - w0, W - 1) + 1] = 0.0
+                mask_span(c, b0, b1)
         for b0, b1, c in s.ign:                                # unselected real patterns -> ignore
-            if b1 >= w0 and b0 < w0 + W:
-                hm_mask[c, max(b0 - w0, 0):min(b1 - w0, W - 1) + 1] = 0.0
+            if b1 >= w0 and b0 < w0 + span:
+                mask_span(c, b0, b1)
         pos = hm == 1.0
         hm_mask[pos] = 1.0
-        return {"x": normalize_window(s.ohlc[w0:w0 + W]), "heatmap": hm, "logw": logw, "offset": off,
+        seg = s.ohlc[w0:w0 + span]
+        if span != W:
+            src = w0 + (np.arange(W) + 0.5) / sc - 0.5 - w0
+            seg = np.stack([np.interp(src, np.arange(span), seg[:, j]) for j in range(4)], 1)
+        return {"x": normalize_window(seg), "heatmap": hm, "logw": logw, "offset": off,
                 "reg_mask": reg, "hm_mask": hm_mask, "key": key, "start": w0}

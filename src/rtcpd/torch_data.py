@@ -20,26 +20,39 @@ def flip_prices(sample: dict) -> dict:
 
 
 class TorchWindows(torch.utils.data.Dataset):
-    def __init__(self, ds: WindowDataset, bg_ratio: float = 1.0, flip: bool = False, seed: int = 0, stride: int = 8):
+    def __init__(self, ds: WindowDataset, bg_ratio: float = 1.0, flip: bool = False, seed: int = 0, stride: int = 8,
+                 noise: float = 0.0, warp=(1.0, 1.0)):
         self.ds, self.bg_ratio, self.flip, self.seed = ds, bg_ratio, flip, seed
+        self.noise, self.warp = noise, tuple(warp)
         self.sliding = ds.sliding(stride)
         self.items: list = []
         self.set_epoch(0)
 
     def set_epoch(self, epoch: int):
         rng = np.random.default_rng(self.seed + epoch)
-        pos = self.ds.pattern_windows(rng)
+        warped = self.warp != (1.0, 1.0)
+        pos = self.ds.pattern_windows(rng, warp=self.warp)
+        pos = [p if len(p) == 3 else (*p, self.ds.W) for p in pos]
         n_bg = int(len(pos) * self.bg_ratio)
-        bg = [self.sliding[i] for i in rng.choice(len(self.sliding), n_bg, replace=False)] if n_bg else []
+        bg = []
+        for i in (rng.choice(len(self.sliding), n_bg, replace=False) if n_bg else []):
+            key, w0 = self.sliding[i]
+            span = int(round(self.ds.W * rng.uniform(*self.warp))) if warped else self.ds.W
+            hi = self.ds.series[key].seg[self.ds.split][1]
+            bg.append((key, min(w0, hi - span), span))
         self.items = pos + bg
+        self.epoch = epoch
         self.flips = rng.random(len(self.items)) < 0.5 if self.flip else np.zeros(len(self.items), bool)
 
     def __len__(self):
         return len(self.items)
 
     def __getitem__(self, i):
-        key, w0 = self.items[i]
-        s = self.ds.get(key, w0)
+        key, w0, span = self.items[i]
+        s = self.ds.get(key, w0, span)
         if self.flips[i]:
             s = flip_prices(s)
+        if self.noise > 0:
+            s = dict(s); g = np.random.default_rng((self.seed, getattr(self, "epoch", 0), i))
+            s["x"] = (s["x"] + g.normal(0, self.noise, s["x"].shape)).astype(np.float32)
         return {k: torch.from_numpy(s[k]) for k in ("x", "heatmap", "logw", "offset", "reg_mask", "hm_mask")}

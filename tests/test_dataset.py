@@ -65,3 +65,17 @@ def test_nms_1d():
            "cls": np.array([0, 0, 0, 1]), "score": np.array([.9, .8, .7, .6])}
     out = nms_1d(det)
     assert set(zip(out["cls"].tolist(), out["score"].tolist())) == {(0, .9), (0, .7), (1, .6)}   # near-duplicate removed, other class kept
+
+
+def test_time_warp_scales_boxes(tmp_path):
+    raw, L = _make(tmp_path)
+    ds = WindowDataset(raw, L, window=128, split="train")
+    k = ("forex", "AAA", "1H")
+    plain, same = ds.get(k, 80), ds.get(k, 80, 128)
+    assert np.allclose(plain["x"], same["x"]) and np.allclose(plain["heatmap"], same["heatmap"])      # span=W is a no-op
+    w = ds.get(k, 80, 256)                              # twice as many source bars -> everything half as wide
+    i = int(np.argmax(w["reg_mask"]))
+    assert w["reg_mask"].sum() == 1 and i == 17 and np.isclose(np.exp(w["logw"][i]), 15.0)   # pattern 100..129 (30 bars)
+    rng = np.random.default_rng(0)
+    for k_, w0, span in ds.pattern_windows(rng, warp=(0.8, 1.25)):
+        assert 102 <= span <= 160 and ds.get(k_, w0, span)["reg_mask"].sum() >= 1
