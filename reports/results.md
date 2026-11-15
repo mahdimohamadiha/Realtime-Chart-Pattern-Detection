@@ -17,6 +17,12 @@ Protocol: time-IoU AP over sliding windows (stride 16) of the raw series; unmatc
 | YOLOv8s, pretrained | 0.390 | 0.340 | 0.262 | 0.206 | 0.179 | 0.168 | 0.218 | 0.419 |
 | #patterns | 62 | 63 | 55 | 44 | 47 | 46 | 55 | 54 |
 
+### Image-level evaluation (random val windows, 2-D IoU)
+
+| Model | images | AP50 | AP75 | mAP |
+|---|---|---|---|---|
+| yolo-y8s | 20000 | 0.259 | 0.256 | 0.244 |
+
 ### Speed (one chart, render + detection)
 
 | Model | device | render ms | detect ms | total ms (median) | p95 ms | batch-16 img/s |
