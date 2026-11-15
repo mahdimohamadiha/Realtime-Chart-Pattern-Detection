@@ -12,10 +12,14 @@ PAIRS = [
     [("e_aug_reg", AUG + " --dropout 0.3 --wd 0.05"), ("f_aug_c32", AUG + " --channels 32")],
     [("g_aug_bg4", AUG + " --bg-ratio 4"), ("h_aug_c128", AUG + " --channels 128")],
 ]
+PREFIX = sys.argv[1] if len(sys.argv) > 1 else "sweep"
+START = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 root = Path(__file__).resolve().parent
 for i, pair in enumerate(PAIRS):
-    cmd = [sys.executable, str(root / "kaggle_launch.py"), "--name", f"sweep{i}", "--slug", f"sweep{i}"]
-    if i > 0:
+    if i < START:
+        continue
+    cmd = [sys.executable, str(root / "kaggle_launch.py"), "--name", f"{PREFIX}{i}", "--slug", f"{PREFIX}{i}"]
+    if i > START:
         cmd.append("--no-upload")
     for name, extra in pair:
         cmd += ["--job", f"--name {name} {COMMON} {extra}"]
