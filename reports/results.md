@@ -6,22 +6,53 @@ Protocol: time-IoU AP over sliding windows (stride 16) of the raw series; unmatc
 
 | Method | AP50 | 95% CI (AP50) | AP75 | mAP | det. center err (bars) |
 |---|---|---|---|---|---|
-| 1D CenterNet (c64) | 0.348 | [0.313, 0.403] | 0.339 | 0.297 | 0.5 |
+| 1D CenterNet (baseline) | 0.348 | [0.313, 0.403] | 0.339 | 0.297 | 0.5 |
+| 1D CenterNet + noise/time-warp (selected on val) | 0.373 | - | 0.371 | 0.318 | 0.6 |
 | YOLOv8s, pretrained | 0.273 | - | 0.271 | 0.266 | 0.3 |
 
 ### Per-class AP50, validation
 
 | Method | v_top | v_bottom | double_top | double_bottom | triple_top | triple_bottom | head_shoulders | inverse_head_shoulders |
 |---|---|---|---|---|---|---|---|---|
-| 1D CenterNet (c64) | 0.485 | 0.527 | 0.388 | 0.271 | 0.200 | 0.257 | 0.283 | 0.373 |
+| 1D CenterNet (baseline) | 0.485 | 0.527 | 0.388 | 0.271 | 0.200 | 0.257 | 0.283 | 0.373 |
+| 1D CenterNet + noise/time-warp (selected on val) | 0.494 | 0.491 | 0.371 | 0.269 | 0.204 | 0.289 | 0.358 | 0.506 |
 | YOLOv8s, pretrained | 0.390 | 0.340 | 0.262 | 0.206 | 0.179 | 0.168 | 0.218 | 0.419 |
 | #patterns | 62 | 63 | 55 | 44 | 47 | 46 | 55 | 54 |
+
+### Test (frozen models, evaluated once)
+
+| Method | AP50 | 95% CI (AP50) | AP75 | mAP | det. center err (bars) |
+|---|---|---|---|---|---|
+| 1D CenterNet (baseline) | 0.324 | [0.290, 0.391] | 0.317 | 0.269 | 1.0 |
+| 1D CenterNet + noise/time-warp (selected on val) | 0.314 | [0.282, 0.377] | 0.307 | 0.262 | 0.6 |
+
+### Per-class AP50, test
+
+| Method | v_top | v_bottom | double_top | double_bottom | triple_top | triple_bottom | head_shoulders | inverse_head_shoulders |
+|---|---|---|---|---|---|---|---|---|
+| 1D CenterNet (baseline) | 0.502 | 0.386 | 0.413 | 0.359 | 0.197 | 0.303 | 0.180 | 0.250 |
+| 1D CenterNet + noise/time-warp (selected on val) | 0.417 | 0.396 | 0.394 | 0.367 | 0.222 | 0.224 | 0.248 | 0.248 |
+| #patterns | 46 | 63 | 44 | 51 | 54 | 39 | 35 | 42 |
 
 ### Image-level evaluation (random val windows, 2-D IoU)
 
 | Model | images | AP50 | AP75 | mAP |
 |---|---|---|---|---|
 | yolo-y8s | 20000 | 0.259 | 0.256 | 0.244 |
+
+### 1D model sweep (validation only; AP50 / mAP)
+
+| Config | AP50 | AP75 | mAP |
+|---|---|---|---|
+| baseline (no augmentation) | 0.348 | 0.339 | 0.297 |
+| noise 0.03 | 0.341 | 0.334 | 0.289 |
+| time-warp 0.8-1.25 | 0.366 | 0.363 | 0.315 |
+| noise + time-warp | 0.373 | 0.371 | 0.318 |
+| dropout 0.3, wd 0.05 | 0.366 | 0.352 | 0.303 |
+| augmentation + regularisation | 0.371 | 0.364 | 0.315 |
+| augmentation, 32 channels | 0.355 | 0.352 | 0.298 |
+| augmentation, 4x background | 0.366 | 0.360 | 0.312 |
+| augmentation, 128 channels | 0.362 | 0.360 | 0.315 |
 
 ### Speed (one chart, render + detection)
 
