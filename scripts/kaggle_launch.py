@@ -44,17 +44,22 @@ def build_code_tgz(dst: Path):
             t.add(ROOT / item, arcname=item, filter=lambda ti: None if "__pycache__" in ti.name or ti.name.endswith(".egg-info") else ti)
 
 
-def wait_dataset(slug, user, timeout=300):
+def dataset_version(slug, user):
+    r = K.call("GET", "/datasets/list", params={"group": "my", "search": slug, "pageSize": 20})
+    return next((d.get("currentVersionNumberNullable") or 0 for d in r if d.get("ref") == f"{user}/{slug}"), 0)
+
+
+def wait_dataset(slug, user, before, timeout=600):
+    """Wait until the dataset has a NEWER version than `before` and is ready (a kernel started earlier sees the old one)."""
     t0 = time.time()
     while time.time() - t0 < timeout:
         try:
-            st = K.call("GET", f"/datasets/status/{user}/{slug}")
-            if str(st).strip('"').lower() == "ready":
+            if dataset_version(slug, user) > before and str(K.call("GET", f"/datasets/status/{user}/{slug}")).strip('"').lower() == "ready":
                 return
         except SystemExit:                                     # right after creation the status call can be refused
             pass
         time.sleep(5)
-    print("warning: dataset not reported ready; continuing")
+    raise SystemExit(f"dataset {slug} did not reach a newer ready version in {timeout}s; not starting the kernel")
 
 
 def main():
@@ -73,8 +78,9 @@ def main():
         found = K.call("GET", "/datasets/list", params={"group": "my", "search": "rtcpd-code", "pageSize": 20})
         exists = any(d.get("ref") == f"{user}/rtcpd-code" for d in found)
         if not a.no_upload:
+            before = dataset_version("rtcpd-code", user) if exists else -1
             K.dataset_create(td, "rtcpd-code", "RTCPD code and labels", user, new_version_notes=("update " + time.strftime("%F %T")) if exists else None)
-            wait_dataset("rtcpd-code", user)
+            wait_dataset("rtcpd-code", user, before)
         runner = td / "runner.py"; runner.write_text(RUNNER.replace("{ARGS!r}", repr(["--name", a.name] + rest)))
         ref = K.push(runner, f"rtcpd-{a.slug or a.name}", gpu=not a.cpu, internet=False,
                      datasets=[f"{user}/rtcpd-code", f"{user}/rtcpd-raw-data"], user=user)
