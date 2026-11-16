@@ -80,5 +80,22 @@ def fig2(seed=7, n=3, thr=0.3):
     fig.savefig(OUT / "fig2_examples.png", dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
 
 
+def fig_arch():
+    fig, ax = plt.subplots(figsize=(3.45, 1.55)); ax.set_xlim(0, 17.2); ax.set_ylim(0, 7.6); ax.axis("off")
+    def box(x, y, w, h, text, fc="#f2f2f2", fs=6.2):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=fc, ec="black", lw=0.6))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, linespacing=1.15)
+    def arrow(x0, y0, x1, y1):
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=6, lw=0.6, color="black"))
+    box(0.1, 2.4, 2.6, 2.8, "Input\n4 x 128\n(O, H, L, C)")
+    box(3.4, 2.4, 2.2, 2.8, "Conv\nstem\nk = 3")
+    box(6.0, 1.2, 5.0, 5.2, "8 residual blocks\nkernel 5, 64 channels\ndilations\n1, 2, 4, 8, 16, 1, 2, 4", "#dfe9f5", fs=5.4)
+    for x0, x1 in ((2.7, 3.4), (5.6, 6.0)):
+        arrow(x0, 3.8, x1, 3.8)
+    for y, t in ((5.2, "Class heat-map  8 x 128"), (3.0, "Log-width  1 x 128"), (0.8, "Center offset  1 x 128")):
+        box(11.6, y, 5.5, 1.7, t, "#f7e6d5", fs=5.8); arrow(11.0, 3.8, 11.6, y + 0.85)
+    fig.savefig(OUT / "fig_arch.png", dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig1(); fig2(); print("figures written to", OUT)
+    fig1(); fig_arch(); fig2(); print("figures written to", OUT)
