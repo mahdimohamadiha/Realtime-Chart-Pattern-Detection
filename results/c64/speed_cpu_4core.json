@@ -1,0 +1,9 @@
+{
+ "device": "cpu",
+ "threads": 4,
+ "params": 201290,
+ "window_bars": 128,
+ "latency_ms_median_batch1": 2.5448764999964624,
+ "latency_ms_p95_batch1": 4.816976499995463,
+ "windows_per_second_batch256": 1142.3105916055727
+}

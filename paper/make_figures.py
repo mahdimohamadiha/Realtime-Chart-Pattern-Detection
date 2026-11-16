@@ -1,0 +1,84 @@
+#!/usr/bin/env python
+"""Figures for the paper: Fig. 1 (pipeline schematic) and Fig. 2 (example detections of the 1D model on val windows)."""
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from rtcpd.dataset import WindowDataset, normalize_window  # noqa: E402
+from rtcpd.decode import decode_batch  # noqa: E402
+from rtcpd.metrics import predict_series  # noqa: E402
+from rtcpd.model import PatternNet  # noqa: E402
+
+plt.rcParams.update({"font.family": "Liberation Serif", "font.size": 7, "axes.linewidth": 0.5})
+OUT = Path(__file__).resolve().parent / "figures"
+SHORT = ["V-Top", "V-Bottom", "Double Top", "Double Bottom", "Triple Top", "Triple Bottom", "H&S", "Inv. H&S"]
+
+
+def fig1():
+    fig, ax = plt.subplots(figsize=(3.45, 3.25)); ax.set_xlim(0, 10); ax.set_ylim(0, 13.2); ax.axis("off")
+    def box(x, y, w, h, text, fc="#f2f2f2"):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=fc, ec="black", lw=0.6))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.6, linespacing=1.15)
+    def arrow(x0, y0, x1, y1):
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=7, lw=0.6, color="black"))
+    box(0.4, 11.0, 9.2, 1.9, "Raw OHLC series: 39 assets, 4 timeframes\n(156 series, 5 markets)")
+    box(0.4, 8.6, 9.2, 1.9, "3,120 hand-selected pattern instances\nlocated on the raw series (8 classes)")
+    box(0.4, 6.2, 9.2, 1.9, "Chronological split per asset\ntrain 70% | validation 15% | test 15%")
+    box(0.4, 3.9, 9.2, 1.7, "128-bar windows (sliding, stride 16)")
+    box(0.2, 1.3, 4.5, 2.0, "1D CenterNet-style\ndetector on OHLC", "#dfe9f5")
+    box(5.3, 1.3, 4.5, 2.0, "Candlestick image\n+ YOLOv8s", "#f7e6d5")
+    for y0, y1 in ((11.0, 10.5), (8.6, 8.1), (6.2, 5.6)):
+        arrow(5, y0, 5, y1 + 0.0)
+    arrow(3.2, 3.9, 2.5, 3.3); arrow(6.8, 3.9, 7.5, 3.3)
+    box(0.4, -0.9, 9.2, 1.6, "Boxes (class, start, end, score) -> NMS -> time-IoU AP", "#ffffff")
+    arrow(2.5, 1.3, 3.4, 0.7); arrow(7.5, 1.3, 6.6, 0.7)
+    ax.set_ylim(-1.1, 13.2)
+    fig.savefig(OUT / "fig1_pipeline.png", dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
+def candles(ax, ohlc):
+    for i, (o, h, l, c) in enumerate(ohlc):
+        col = "#1a7f37" if c >= o else "#c62828"
+        ax.plot([i, i], [l, h], color="black", lw=0.4, zorder=2)
+        ax.add_patch(Rectangle((i - 0.32, min(o, c)), 0.64, max(abs(c - o), 1e-12), fc=col, ec="black", lw=0.25, zorder=3))
+
+
+def fig2(seed=7, n=3, thr=0.3):
+    ck = torch.load(ROOT / "results/c64/best.pt", map_location="cpu")
+    model = PatternNet(ch=ck["args"]["channels"]); model.load_state_dict(ck["model"]); model.eval()
+    ds = WindowDataset(ROOT / "data/raw", ROOT / "labels", 128, "val")
+    rng = np.random.default_rng(seed); wins = ds.pattern_windows(rng); rng.shuffle(wins)
+    fig, axes = plt.subplots(n, 1, figsize=(3.45, 3.35), sharex=True)
+    for ax, (key, w0) in zip(axes, wins[:n]):
+        s = ds.series[key]; ohlc = s.ohlc[w0:w0 + 128]
+        candles(ax, ohlc)
+        full = predict_series(model, ds, key, stride=16, thr=0.05)           # the real pipeline: sliding windows + merging
+        keep = (full["score"] >= thr) & (full["end"] >= w0) & (full["start"] < w0 + 128)
+        det = {k: (v[keep] - (w0 if k in ("start", "end") else 0)) for k, v in full.items()}
+        lo, hi = ohlc[:, 2].min(), ohlc[:, 1].max(); pad = 0.12 * (hi - lo)
+        ax.set_ylim(lo - pad, hi + 0.50 * (hi - lo))
+        for (b0, b1, c), sp in zip(s.boxes, s.box_split):
+            if sp == "val" and b0 >= w0 and b1 < w0 + 128:
+                ax.axvspan(b0 - w0 - 0.5, b1 - w0 + 0.5, ymin=0, ymax=0.78, color="#2e7d32", alpha=0.16, lw=0)
+                ax.text((b0 + b1) / 2 - w0, hi + 0.30 * (hi - lo), "ground truth: " + SHORT[c], ha="center", va="bottom", fontsize=5.6, color="#1b5e20")
+        for j, (st, en, c, sc) in enumerate(zip(det["start"], det["end"], det["cls"], det["score"])):
+            ax.add_patch(Rectangle((st - 0.5, lo - pad * 0.9), en - st + 1, (hi - lo) * 1.0, fill=False, ec="#1565c0", lw=0.7, ls="--", zorder=4))
+            ax.text((st + en) / 2, hi + (0.03 + 0.12 * (j % 2)) * (hi - lo), f"{SHORT[c]} {sc:.2f}", ha="center", va="bottom", fontsize=5.6, color="#0d47a1")
+        ax.set_yticks([]); ax.set_xlim(-1, 128); ax.tick_params(axis="x", labelsize=6, length=2)
+        ax.set_ylabel(f"{key[1]} {key[2]}", fontsize=6)
+        for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
+    axes[-1].set_xlabel("Bar index within the window", fontsize=6.5)
+    fig.tight_layout(pad=0.3, h_pad=0.4)
+    fig.savefig(OUT / "fig2_examples.png", dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig1(); fig2(); print("figures written to", OUT)
