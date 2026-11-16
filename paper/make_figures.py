@@ -17,7 +17,11 @@ from rtcpd.decode import decode_batch  # noqa: E402
 from rtcpd.metrics import predict_series  # noqa: E402
 from rtcpd.model import PatternNet  # noqa: E402
 
-plt.rcParams.update({"font.family": "Liberation Serif", "font.size": 7, "axes.linewidth": 0.5})
+from matplotlib import font_manager
+for _f in ("/root/.fonts/times.ttf", str(Path.home() / ".fonts" / "times.ttf")):
+    if Path(_f).exists():
+        font_manager.fontManager.addfont(_f); break
+plt.rcParams.update({"font.family": "Times New Roman", "font.size": 7, "axes.linewidth": 0.5})
 OUT = Path(__file__).resolve().parent / "figures"
 SHORT = ["V-Top", "V-Bottom", "Double Top", "Double Bottom", "Triple Top", "Triple Bottom", "H&S", "Inv. H&S"]
 

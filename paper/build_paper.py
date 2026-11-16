@@ -113,7 +113,23 @@ def para(style, markup="", jc=None, keep_next=False, spacing=None, size=None):
     return p
 
 
-def table(widths, header, rows, bold_last=False, first_left=True):
+def note(marker, text):
+    """Table note directly under the table: left-aligned, 8 pt, own superscript marker (no automatic lettering)."""
+    p = E("w:p")
+    pr = etree.SubElement(p, W + "pPr")
+    etree.SubElement(pr, W + "pStyle").set(W + "val", "tablefootnote")
+    etree.SubElement(pr, W + "keepLines")
+    nm = etree.SubElement(pr, W + "numPr"); etree.SubElement(nm, W + "numId").set(W + "val", "0")
+    sp = etree.SubElement(pr, W + "spacing"); sp.set(W + "before", "3pt"); sp.set(W + "after", "4pt")
+    ind = etree.SubElement(pr, W + "ind"); ind.set(W + "start", "5pt"); ind.set(W + "firstLine", "0pt")
+    etree.SubElement(pr, W + "jc").set(W + "val", "both")
+    p.append(run(marker, sup=True, size=16))
+    for r in runs(" " + text, size=16):
+        p.append(r)
+    return p
+
+
+def table(widths, header, rows, bold_last=False, first_left=True, keep_last=False):
     """widths in pt; header: list of str; rows: list of list of str (markup allowed)."""
     tbl = E("w:tbl")
     pr = etree.SubElement(tbl, W + "tblPr")
@@ -132,7 +148,7 @@ def table(widths, header, rows, bold_last=False, first_left=True):
     for w in widths:
         etree.SubElement(grid, W + "gridCol").set(W + "w", str(int(w * 20)))
 
-    def row(cells, head=False, bold=False):
+    def row(cells, head=False, bold=False, keep=True):
         tr = etree.SubElement(tbl, W + "tr")
         trp = etree.SubElement(tr, W + "trPr")
         etree.SubElement(trp, W + "cantSplit")
@@ -147,11 +163,12 @@ def table(widths, header, rows, bold_last=False, first_left=True):
             etree.SubElement(tcp, W + "vAlign").set(W + "val", "center")
             left = first_left and ci_ == 0
             tc.append(para("tablecolhead" if head else "tablecopy", f"<b>{txt}</b>" if (bold and not head) else txt,
-                           jc="start" if left and not head else "center"))
+                           jc="start" if left and not head else "center", keep_next=keep))
         return tr
     row(header, head=True)
     for k, r_ in enumerate(rows):
-        row(r_, bold=bold_last and k == len(rows) - 1)
+        last = k == len(rows) - 1
+        row(r_, bold=bold_last and last, keep=(not last) or keep_last)   # caption, table and note stay together
     return tbl
 
 
@@ -190,11 +207,12 @@ def picture(rid, width_in, height_in, pid, name):
     return p
 
 
-def author_block(name, star, email, orcid, column_break=False):
+def author_block(name, star, email, orcid, trailing_break=False):
     p = E("w:p")
     pr = etree.SubElement(p, W + "pPr")
     etree.SubElement(pr, W + "pStyle").set(W + "val", "Author")
-    sp = etree.SubElement(pr, W + "spacing"); sp.set(W + "before", "5pt"); sp.set(W + "beforeAutospacing", "1")
+    etree.SubElement(pr, W + "keepLines")      # never split a block; the section balances one block per column
+    sp = etree.SubElement(pr, W + "spacing"); sp.set(W + "before", "0pt"); sp.set(W + "after", "0pt")   # identical, no auto spacing: columns start level
     def line(markup, first=False, br=True):
         r = E("w:r")
         rp = etree.SubElement(r, W + "rPr"); etree.SubElement(rp, W + "sz").set(W + "val", "18"); etree.SubElement(rp, W + "szCs").set(W + "val", "18")
@@ -202,8 +220,6 @@ def author_block(name, star, email, orcid, column_break=False):
             etree.SubElement(r, W + "br")
         t = etree.SubElement(r, W + "t"); t.text = markup; t.set(XML_SPACE, "preserve")
         return r
-    if column_break:
-        r = E("w:r"); b = etree.SubElement(r, W + "br"); b.set(W + "type", "column"); p.append(r)
     p.append(line(name + ("*" if star else ""), br=False))
     # affiliation lines (department in italics as in the template)
     r = line("Department of Computer Engineering"); r.find(W + "rPr").insert(0, etree.Element(W + "i")); p.append(r)
@@ -255,17 +271,20 @@ def RAW(el): BODY.append(("raw", el))
 
 H1("Introduction")
 P("Classic chart patterns, such as double tops, triple bottoms and head and shoulders formations, are a staple of "
-  "technical analysis [1]. Their predictive value is debated, yet the algorithmic recognition of such patterns and its "
-  "statistical content have been studied for more than two decades [2], and they remain a common visual tool on "
-  "trading screens that update bar by bar.")
-P("Learning-based work on chart patterns has mostly treated the problem as image classification: a cropped candlestick "
-  "picture of one pattern receives a label. This is convenient for benchmarking, but it is not how a trading system sees "
-  "the market. A deployed system receives a continuous stream of prices and must decide whether a pattern is present, which "
-  "pattern it is, and where it starts and ends. The task is therefore object detection along the time axis, closely related "
-  "to object detection in images [3], [4] and to the temporal localization of actions in video [5].")
-P("In this paper we turn our earlier cropped-image datasets [6], [7] into a detection benchmark on raw series. Every "
-  "hand-selected pattern is located on the original price series, the data are split in time instead of at random, and "
-  "models are evaluated by sliding a window over the raw series, as a trading system would. Our contributions are:")
+  "technical analysis [1]–[3]. Their predictive value is debated [4], [5], yet the algorithmic recognition of such patterns "
+  "and its statistical content have been studied for more than two decades [6]; pattern recognition has been used to build "
+  "trading rules [7] and to classify chart patterns formally [8]. Chart patterns remain a common visual tool on trading "
+  "screens that update bar by bar.")
+P("Learning-based work on chart patterns has mostly treated the problem as image classification: candlesticks or windows of "
+  "a time series are converted to pictures and classified by convolutional networks [9]–[11]. This is convenient for "
+  "benchmarking, but it is not how a trading system sees the market. A deployed system receives a continuous stream of "
+  "prices and must decide whether a pattern is present, which pattern it is, and where it starts and ends. The task is "
+  "therefore object detection along the time axis, closely related to object detection in images [12]–[15] and to the "
+  "temporal localization of actions in video [16], [17].")
+P("In this paper we turn cropped-image datasets of eight classic patterns, prepared in earlier work, into a detection "
+  "benchmark on raw series. Every hand-selected pattern is located on the original price series, the data are split in time "
+  "instead of at random, and models are evaluated by sliding a window over the raw series, as a trading system would. Our "
+  "contributions are:")
 BUL("A multi-market benchmark of 3,120 pattern instances of eight classes on 156 raw series, with a chronological split "
     "for every asset.")
 BUL("An evaluation protocol for incomplete labels: average precision over sliding windows with time intersection over union "
@@ -275,15 +294,23 @@ BUL("A comparison of a light one-dimensional (1D) CenterNet-style detector with 
     "performance.")
 
 H1("Related Work")
-P("<i>Pattern recognition in technical analysis.</i> Computational approaches smooth the price series and identify "
-  "patterns with rules or kernel regression [2]. Rule-based detectors are fast and transparent but encode one fixed "
-  "definition, which is also how the labeled instances of our benchmark were produced (Section III).")
-P("<i>Object detection.</i> One-stage detectors predict boxes directly from dense feature maps. YOLO [3] and its "
-  "successors, including YOLOv8 [8], are widely deployed because of their speed. CenterNet [4] represents each object by its "
-  "center and regresses its size; its heat-map training relies on the focal loss [9]. We adapt the center-based formulation "
-  "to one dimension. Temporal action localization in video, for example ActionFormer [5], predicts start and end times of "
-  "segments in a feature sequence, which is the same output that price series require. We are not aware of a public "
-  "benchmark that provides pattern boxes on raw multi-market series with a chronological split.")
+P("<i>Technical analysis and pattern recognition.</i> Chart patterns are described in the practitioner literature "
+  "[1]–[3], and empirical studies of technical trading rules reach mixed conclusions [4], [5]. Computational approaches "
+  "smooth the price series and identify patterns with rules or kernel regression [6]; later work builds trading rules on "
+  "pattern recognition [7] or formalizes the classification of chart patterns [8]. Rule-based detectors are fast and "
+  "transparent but encode one fixed definition, which is also how the labeled instances of our benchmark were produced "
+  "(Section III).")
+P("<i>Learning from chart images.</i> Convolutional networks have been applied to candlestick charts encoded as images [9], "
+  "to time series converted to images for trading [10] and to images of time series for classification and imputation [11]. "
+  "These works classify a given picture; they do not locate a pattern inside a longer series.")
+P("<i>Object detection.</i> Two-stage detectors such as Faster R-CNN [14] first propose regions, whereas one-stage "
+  "detectors predict boxes directly from dense feature maps. YOLO [12] and its successors, including YOLOv8 [18], are "
+  "widely deployed because of their speed; FCOS [15] removes anchors, and CenterNet [13] represents each object by its center "
+  "and regresses its size, with heat-map training based on the focal loss [19]. We adapt the center-based formulation to one "
+  "dimension. Temporal action localization in video predicts start and end times of segments in a feature sequence, for "
+  "example with multi-stage convolutional networks [16] or transformers such as ActionFormer [17]; this is the same output "
+  "that price series require. We are not aware of a public benchmark that provides pattern boxes on raw multi-market series "
+  "with a chronological split.")
 
 H1("Dataset and Protocol")
 H2("Data and Labels")
@@ -309,11 +336,11 @@ P("A window of 128 bars slides over each series of a segment with a stride of 16
   "has 105 bars, every pattern lies completely inside at least one window. Detections of overlapping windows are merged by "
   "class-wise non-maximum suppression (NMS) on the time axis with an IoU threshold of 0.5, so patterns of different classes "
   "may overlap, as nested patterns do in practice. Average precision (AP) is computed per class with 101-point "
-  "interpolation at time IoU thresholds from 0.50 to 0.95 and averaged over the eight classes; we report AP50, AP75 and the "
-  "mean over thresholds (mAP).")
+  "interpolation (COCO convention [20]) at time IoU thresholds from 0.50 to 0.95, with IoU defined as in the PASCAL VOC "
+  "challenge [21], and averaged over the eight classes; we report AP50, AP75 and the mean over thresholds (mAP).")
 P("Because labels are incomplete, an unmatched detection that overlaps (IoU of at least 0.5, same class) a candidate of the "
   "rule-based detector that was not selected is ignored instead of being counted as a false positive. Confidence intervals "
-  "come from a cluster bootstrap over series (1,000 resamples), since patterns of one series are not independent. Models "
+  "come from a cluster bootstrap [22] over series (1,000 resamples), since patterns of one series are not independent. Models "
   "are selected on the validation segment; the test segment was evaluated once with the frozen models.")
 
 H1("Methods")
@@ -322,23 +349,23 @@ P("Fig. 1 gives an overview. The labeled series are split in time and cut into w
 RAW(("fig", "pipeline"))
 H2("One-Dimensional Detector")
 P("The input is a window of 128 bars with four channels (open, high, low, close), centered on the mean close of the window "
-  "and scaled by the mean bar range. The backbone is a convolutional stem followed by eight residual blocks with dilated "
-  "convolutions (kernel size 5, dilations 1, 2, 4, 8, 16, 1, 2 and 4), batch normalization, GELU activations and dropout, "
+  "and scaled by the mean bar range. The backbone is a convolutional stem followed by eight residual blocks [23] with dilated "
+  "convolutions [24] (kernel size 5, dilations 1, 2, 4, 8, 16, 1, 2 and 4), batch normalization, GELU activations and dropout, "
   "with 64 channels and 201 thousand parameters. The receptive field is about 155 bars and the output keeps the full "
-  "resolution, so every bar receives a prediction. Following CenterNet [4], three heads predict a class heat-map (eight "
+  "resolution, so every bar receives a prediction. Following CenterNet [13], three heads predict a class heat-map (eight "
   "channels), the logarithm of the pattern width and a sub-bar center offset. Targets are Gaussians around the pattern "
-  "centers; the heat-map is trained with the penalty-reduced focal loss [9] and width and offset with an L1 loss at the "
+  "centers; the heat-map is trained with the penalty-reduced focal loss [19] and width and offset with an L1 loss at the "
   "centers (Fig. 2).")
 RAW(("fig", "arch"))
 P("Positions covered by a pattern cut by the window edge, or by an unselected candidate of a class, are excluded from the "
   "heat-map loss of that class, so unlabeled real patterns are not trained as background. Each epoch uses every training "
   "pattern in a window at a random position plus two background windows per positive. Mirroring the price axis turns "
-  "each class into its mirror class and is used as augmentation. Training uses AdamW [10] with a one-cycle learning rate "
+  "each class into its mirror class and is used as augmentation. Training uses AdamW [25] with a one-cycle learning rate "
   "of 0.002, batch size 64 and 100 epochs. At inference, heat-map peaks above 0.05 give boxes of center plus or minus half "
   "the predicted width; boxes cut by the window edge are discarded.")
 H2("Image-Based Baseline")
 P("Each window is rendered as a 640 by 640 candlestick image (5 pixels per bar) and every pattern becomes a two-dimensional "
-  "box spanning its bars and its price range. A COCO-pretrained [11] YOLOv8s [8] is fine-tuned for 30 epochs with roughly "
+  "box spanning its bars and its price range. A COCO-pretrained [20] YOLOv8s [18] is fine-tuned for 30 epochs with roughly "
   "9,000 training images (every pattern twice at random shifts, half of them mirrored, plus clean background windows). "
   "Flips, mosaic and color jitter are disabled because they change the meaning of a candlestick chart. At inference the "
   "boxes are projected back to bar indices and merged exactly like the detections of the 1D model.")
@@ -419,23 +446,52 @@ AVAIL = "The code and the data are available from the corresponding author upon 
 
 REFS = [
     "T. N. Bulkowski, <i>Encyclopedia of Chart Patterns</i>, 2nd ed. Hoboken, NJ: Wiley, 2005.",
+    "J. J. Murphy, <i>Technical Analysis of the Financial Markets: A Comprehensive Guide to Trading Methods and "
+    "Applications</i>. New York, NY: New York Institute of Finance, 1999.",
+    "R. D. Edwards, J. Magee, and W. H. C. Bassetti, <i>Technical Analysis of Stock Trends</i>, 9th ed. Boca Raton, FL: "
+    "CRC Press, 2007.",
+    "W. Brock, J. Lakonishok, and B. LeBaron, “Simple technical trading rules and the stochastic properties of stock "
+    "returns,” <i>J. Finance</i>, vol. 47, no. 5, pp. 1731–1764, 1992.",
+    "C.-H. Park and S. H. Irwin, “What do we know about the profitability of technical analysis?” <i>J. Econ. Surv.</i>, "
+    "vol. 21, no. 4, pp. 786–826, 2007.",
     "A. W. Lo, H. Mamaysky, and J. Wang, “Foundations of technical analysis: Computational algorithms, statistical inference, "
     "and empirical implementation,” <i>J. Finance</i>, vol. 55, no. 4, pp. 1705–1765, 2000.",
+    "R. Cervelló-Royo, F. Guijarro, and K. Michniuk, “Stock market trading rule based on pattern recognition and technical "
+    "analysis: Forecasting the DJIA index with intraday data,” <i>Expert Syst. Appl.</i>, vol. 42, no. 14, pp. 5963–5975, 2015.",
+    "Y. Wan and Y.-W. Si, “A formal approach to chart patterns classification in financial time series,” <i>Inf. Sci.</i>, "
+    "vol. 411, pp. 151–175, 2017.",
+    "J.-H. Chen and Y.-C. Tsai, “Encoding candlesticks as images for pattern classification using convolutional neural "
+    "networks,” <i>Financ. Innov.</i>, vol. 6, art. 26, 2020.",
+    "O. B. Sezer and A. M. Ozbayoglu, “Algorithmic financial trading with deep convolutional neural networks: Time series to "
+    "image conversion approach,” <i>Appl. Soft Comput.</i>, vol. 70, pp. 525–538, 2018.",
+    "Z. Wang and T. Oates, “Imaging time-series to improve classification and imputation,” in <i>Proc. Int. Joint Conf. "
+    "Artif. Intell. (IJCAI)</i>, 2015, pp. 3939–3945.",
     "J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, “You only look once: Unified, real-time object detection,” in "
     "<i>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</i>, 2016, pp. 779–788.",
     "X. Zhou, D. Wang, and P. Krähenbühl, “Objects as points,” arXiv:1904.07850, 2019.",
+    "S. Ren, K. He, R. Girshick, and J. Sun, “Faster R-CNN: Towards real-time object detection with region proposal "
+    "networks,” <i>IEEE Trans. Pattern Anal. Mach. Intell.</i>, vol. 39, no. 6, pp. 1137–1149, 2017.",
+    "Z. Tian, C. Shen, H. Chen, and T. He, “FCOS: Fully convolutional one-stage object detection,” in <i>Proc. IEEE/CVF Int. "
+    "Conf. Comput. Vis. (ICCV)</i>, 2019, pp. 9627–9636.",
+    "Z. Shou, D. Wang, and S.-F. Chang, “Temporal action localization in untrimmed videos via multi-stage CNNs,” in "
+    "<i>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</i>, 2016, pp. 1049–1058.",
     "C.-L. Zhang, J. Wu, and Y. Li, “ActionFormer: Localizing moments of actions with transformers,” in <i>Proc. Eur. Conf. "
     "Comput. Vis. (ECCV)</i>, 2022, pp. 492–510.",
-    "M. Mohammadiha, “Financial-Chart-Pattern-Dataset-Generation-Extended,” GitHub repository (forex chart-pattern images).",
-    "M. Mohammadiha, “Chart-Pattern-Dataset-Generation-Multi-Marke,” GitHub repository (multi-market chart-pattern images).",
     "G. Jocher, A. Chaurasia, and J. Qiu, “Ultralytics YOLOv8,” software, 2023. [Online]. "
     "Available: https://github.com/ultralytics/ultralytics",
     "T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, “Focal loss for dense object detection,” in <i>Proc. IEEE Int. "
     "Conf. Comput. Vis. (ICCV)</i>, 2017, pp. 2980–2988.",
-    "I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,” in <i>Proc. Int. Conf. Learn. Represent. "
-    "(ICLR)</i>, 2019.",
     "T.-Y. Lin <i>et al.</i>, “Microsoft COCO: Common objects in context,” in <i>Proc. Eur. Conf. Comput. Vis. (ECCV)</i>, "
     "2014, pp. 740–755.",
+    "M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman, “The PASCAL visual object classes (VOC) "
+    "challenge,” <i>Int. J. Comput. Vis.</i>, vol. 88, no. 2, pp. 303–338, 2010.",
+    "B. Efron, “Bootstrap methods: Another look at the jackknife,” <i>Ann. Statist.</i>, vol. 7, no. 1, pp. 1–26, 1979.",
+    "K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image recognition,” in <i>Proc. IEEE Conf. Comput. "
+    "Vis. Pattern Recognit. (CVPR)</i>, 2016, pp. 770–778.",
+    "F. Yu and V. Koltun, “Multi-scale context aggregation by dilated convolutions,” in <i>Proc. Int. Conf. Learn. "
+    "Represent. (ICLR)</i>, 2016.",
+    "I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,” in <i>Proc. Int. Conf. Learn. Represent. "
+    "(ICLR)</i>, 2019.",
 ]
 
 FIGS = {
@@ -457,17 +513,17 @@ def build_table(kind):
     if kind == "table_dataset":
         rows = [["Forex", "19", "76", "2,400", "1,819", "297", "283"], ["Cryptocurrencies", "9", "36", "320", "246", "59", "15"],
                 ["Stocks", "3", "12", "56", "33", "9", "14"], ["Commodities", "3", "12", "160", "109", "24", "26"],
-                ["Indices", "5", "20", "184", "111", "37", "36"], ["Total", "39", "156", "3,120", "2,318", "426", "374"]]
+                ["Indices", "5", "20", "184", "111", "37", "36"], ["Total", "39", "156", "3,120<sup>a</sup>", "2,318", "426", "374"]]
         return [cap("Dataset statistics per market"),
-                table([62, 28, 28, 34, 30, 25, 26], ["Market", "Assets", "Series", "Patterns", "Train", "Val", "Test"], rows, bold_last=True),
-                para("tablefootnote", "Two patterns crossing a cut time (one forex, one commodities) are dropped.")]
+                table([62, 28, 28, 34, 30, 25, 26], ["Market", "Assets", "Series", "Patterns", "Train", "Val", "Test"], rows, bold_last=True, keep_last=True),
+                note("a", "Two patterns that cross a cut time (one forex, one commodities) are dropped, so the three splits sum to 3,118.")]
     if kind == "table_main":
         rows = [["1D detector", f3(vb["AP50"]), f"{f3(tb['AP50'])} {ci(tb)}", f3(tb["AP75"]), f3(tb["mAP"])],
                 ["1D detector, noise and time-warp", f3(va["AP50"]), f"{f3(ta['AP50'])} {ci(ta)}", f3(ta["AP75"]), f3(ta["mAP"])],
                 ["YOLOv8s, pretrained", f3(vy["AP50"]), f"{f3(ty['AP50'])} {ci(ty)}", f3(ty["AP75"]), f3(ty["mAP"])]]
         return [cap("Average precision, time IoU, sliding windows"),
-                table([74, 28, 74, 29, 28], ["Method", "Val AP50", "Test AP50 (95% CI)", "Test AP75", "Test mAP"], rows),
-                para("tablefootnote", "Models were selected on validation; the test split was evaluated once.")]
+                table([74, 28, 74, 29, 28], ["Method", "Val AP50", "Test AP50 (95% CI)<sup>a</sup>", "Test AP75", "Test mAP"], rows, keep_last=True),
+                note("a", "Models were selected on validation; the test split was evaluated once.")]
     if kind == "table_class":
         n = R["test_base"]["n_gt"]
         rows = [[CLASSES[i], str(n[i]), f3(tb["ap_per_class"][k]), f3(ta["ap_per_class"][k]), f3(ty["ap_per_class"][k])]
@@ -488,8 +544,7 @@ def build_table(kind):
         for name, path in cfg:
             m = load(path); rows.append([name, f3(m["AP50"]), f3(m["mAP"])])
         return [cap("Validation results of the 1D model configurations"),
-                table([140, 46, 46], ["Configuration", "Val AP50", "Val mAP"], rows),
-                para("tablefootnote", "Selection used validation only; see Table II for the test results of two of them.")]
+                table([140, 46, 46], ["Configuration", "Val AP50", "Val mAP"], rows)]
     raise KeyError(kind)
 
 
@@ -516,7 +571,7 @@ def main():
         body.remove(ch[i])
     anchor = ch[11]
     for k, (name, star, mail, orcid) in enumerate(AUTHORS):
-        anchor.addprevious(author_block(name, star, mail, orcid, column_break=k > 0))
+        anchor.addprevious(author_block(name, star, mail, orcid, trailing_break=k < len(AUTHORS) - 1))
 
     # body: remove template text (13..92 and the instruction text box 94), keep the section break carrier of 93
     sect = ch[93].find(W + "pPr").find(W + "sectPr")
