@@ -1,33 +1,61 @@
 # Realtime Chart Pattern Detection
 
 Object detection of classic chart patterns (V-Top/Bottom, Double Top/Bottom, Triple Top/Bottom, Head & Shoulders,
-Inverse H&S) on **raw OHLC time series**: a sliding window runs over the raw data and every window is classified and
-located, aiming at high class accuracy, precise location and low latency for trading systems.
+Inverse H&S) on **raw OHLC time series**: a window slides over the raw data and every window yields the class, the start
+and the end of each pattern, aiming at accurate localization and low latency for trading systems.
 
-The labels come from two classification datasets (hand-selected patterns, rendered as 224x224 candle images):
+The labels come from two classification datasets (hand-selected patterns rendered as candle images):
 `Financial-Chart-Pattern-Dataset-Generation-Extended` (Forex, 300/class) and
 `Chart-Pattern-Dataset-Generation-Multi-Marke` (crypto, stocks, commodities, indices; 90/class). Here they are merged and
-located back on the raw series of their (asset, timeframe).
+located back on the raw series of their (asset, timeframe). The accompanying paper is in [`paper/`](paper/)
+(ICSPIS 2026 template: `ICSPIS_paper.docx` / `.pdf`).
 
 ## Status
-- [x] Step 1: data aggregation, label boxes on raw series, chronological split
-- [x] Step 2: windowed dataset (W=128, 1D fully-convolutional targets) + EDA
-- [~] Step 3: 1D fully-convolutional baseline (model, loss, decode, AP eval, training script) - first full run in progress
-- [ ] Step 4: real detector (1D detection head)
-- [ ] Step 5: evaluation (mAP over time-IoU, latency)
-- [ ] Step 6: streaming inference
+- [x] Data aggregation, label boxes on raw series, chronological split (`labels/`, `reports/split_report.md`)
+- [x] Windowed dataset, 1D CenterNet-style detector, loss, decoding, AP evaluation with bootstrap CIs
+- [x] Image baseline: candlestick rendering + pretrained YOLOv8s evaluated with the same protocol
+- [x] Training on Kaggle GPUs (REST client, resumable runs), 9-configuration sweep (val only)
+- [x] Test split evaluated once with frozen models; error analysis; paper
+- [ ] Streaming inference module, expert audit of detections, class-balanced split (future work, see `docs/ROADMAP.md`)
 
-## Step 1 usage
+## Results (time-IoU AP, sliding windows of 128 bars, stride 16)
+Test split, frozen models, evaluated once (374 patterns; 95% cluster-bootstrap CI over series for AP50):
+
+| Model | AP50 | AP75 | mAP |
+|---|---|---|---|
+| 1D detector (baseline) | 0.324 [0.290, 0.391] | 0.317 | 0.269 |
+| 1D detector + noise/time-warp | 0.314 [0.282, 0.377] | 0.307 | 0.262 |
+| YOLOv8s on rendered candles | 0.261 [0.234, 0.319] | 0.259 | 0.252 |
+
+Latency on a 4-core CPU: 1D detector 2.5 ms per 128-bar window; YOLOv8s 99 ms per chart (about 40x slower).
+Full tables, per-class results and the validation sweep: [`reports/results.md`](reports/results.md); model selection record:
+[`results/SELECTION.md`](results/SELECTION.md).
+
+Findings worth knowing:
+- Augmentation chosen on validation (+0.025 AP50) did **not** transfer to test (within the confidence interval).
+- The YOLO toolbox's own validation mAP50 (~0.70) is on pattern-centered windows and is not comparable; on 20,000 random
+  validation windows YOLOv8s gets AP50 0.259.
+- Error analysis (1D, val, confidence 0.3): recall 0.88, class accuracy of found patterns 0.94, but precision is low because
+  only 11.6 percent of the rule-based detector's candidates are labeled (`results/c64/error_analysis.json`).
+
+## Reproduce
 ```bash
-pip install -e ".[dev]"
-python scripts/download_raw.py                      # HF token via HF_TOKEN (private datasets)
+pip install -e ".[dev]"                              # numpy, pandas; plus torch, ultralytics, matplotlib for training/figures
+python scripts/download_raw.py                       # HF token via HF_TOKEN (private datasets)
 python scripts/aggregate_labels.py --forex-repo <clone of Forex repo> --multi-repo <clone of Multi-Market repo>
-python scripts/make_split.py                        # -> labels/*.csv, reports/split_report.md
+python scripts/make_split.py                         # -> labels/*.csv, reports/split_report.md
+python scripts/train.py --name c64 --epochs 100      # 1D detector (GPU optional); resumable: --resume / --stop-after
+python scripts/eval_1d.py --ckpt results/c64/best.pt --split val          # test needs --allow-test (use once)
+python scripts/train_yolo.py --name y8s --model yolov8s.pt --epochs 30    # image baseline (+ sliding-window evaluation)
+python scripts/make_report.py                        # results/*.json -> reports/results.md
+python paper/build_paper.py                          # fills the ICSPIS template (see paper/check_numbers.py, check_citations.py)
 pytest
 ```
+GPU runs on Kaggle: `scripts/kaggle_launch.py` (code + labels as a private dataset, raw data as `rtcpd-raw-data`),
+`scripts/kaggle_api.py` (minimal REST client), `scripts/kaggle_sweep.py`.
 
 Raw data: Hugging Face `mahdimohammadiha/Financial_Time_Series_{Forex_CSV_v2,Crypto_CSV,Stocks_CSV,Commodities_CSV,Indices_CSV}`
-(`main` as of 2026-11-15; 15M, 1H, 4H, 1D per asset).
+(`main` as of 2026-11-15; 15M, 1H, 4H, 1D per asset; private).
 
 ## Labels (`labels/`)
 | file | content |
@@ -42,10 +70,13 @@ Class ids: 1 V-Top, 2 V-Bottom, 3 Double Top, 4 Double Bottom, 5 Triple Top, 6 T
 ## Split protocol
 Per asset, one chronological cut for all its timeframes: first 70% of the common time range = train (older data
 before that range also train), next 15% = val, last 15% = test. A pattern lying across a cut is dropped
-(2 of 3,120). No random shuffling, no time overlap between splits. Details: [`reports/split_report.md`](reports/split_report.md).
+(2 of 3,120): train 2,318 / val 426 / test 374 (74 / 14 / 12 percent). No random shuffling, no time overlap between splits.
+Details: [`reports/split_report.md`](reports/split_report.md).
 
-Caveats: the labelled set is *clean, clearly recognisable* patterns only; crypto has few test patterns (15) and
-stocks few overall (56), so per-market numbers on val/test are noisy.
+## Limitations
+- Labels are clean hand-selected patterns only; many valid patterns in the raw series are unlabeled, so AP understates precision.
+- The split follows time and is not class-balanced (35 to 63 test patterns per class; crypto 15 and stocks 14 test patterns).
+- The labels follow one rule-based convention; patterns are confirmed ones (available after their neckline break).
 
 ## License
 MIT for the code. Check the licence of the price data separately.
