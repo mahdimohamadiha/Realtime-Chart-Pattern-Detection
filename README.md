@@ -8,7 +8,8 @@ The labels come from two classification datasets (hand-selected patterns rendere
 `Financial-Chart-Pattern-Dataset-Generation-Extended` (Forex, 300/class) and
 `Chart-Pattern-Dataset-Generation-Multi-Marke` (crypto, stocks, commodities, indices; 90/class). Here they are merged and
 located back on the raw series of their (asset, timeframe). The accompanying paper is in [`paper/`](paper/)
-(ICSPIS 2026 template: `ICSPIS_paper.docx` / `.pdf`).
+(ICSPIS 2026 template). Submitted version (edited in Word): `paper/final/ICSPIS_paper.docx` / `.pdf`;
+`paper/ICSPIS_paper.*` is the script-generated draft.
 
 ## Status
 - [x] Data aggregation, label boxes on raw series, chronological split (`labels/`, `reports/split_report.md`)
