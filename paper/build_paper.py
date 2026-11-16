@@ -499,7 +499,8 @@ FIGS = {
     "arch": ("fig_arch.png", 3.37, 102, "Architecture of the 1D detector: dilated residual blocks keep the full temporal resolution and "
              "three heads predict class heat-maps, widths and center offsets."),
     "examples": ("fig2_examples.png", 3.37, 103, "Three random validation windows that contain a labeled pattern (green: ground truth; blue "
-                 "dashed: detections of the 1D detector above a score of 0.3 after merging sliding windows). H&S: head and shoulders."),
+                 "dashed: detections of the 1D detector above a score of 0.3 after merging sliding windows). The detector predicts the time "
+                 "span only; the vertical extent of every box is the price range of the bars inside its span. H&S: head and shoulders."),
 }
 
 CLASSES = ["V-top", "V-bottom", "Double top", "Double bottom", "Triple top", "Triple bottom", "Head and shoulders",

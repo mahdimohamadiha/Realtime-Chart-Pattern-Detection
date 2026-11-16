@@ -67,15 +67,19 @@ def fig2(seed=7, n=3, thr=0.3):
         full = predict_series(model, ds, key, stride=16, thr=0.05)           # the real pipeline: sliding windows + merging
         keep = (full["score"] >= thr) & (full["end"] >= w0) & (full["start"] < w0 + 128)
         det = {k: (v[keep] - (w0 if k in ("start", "end") else 0)) for k, v in full.items()}
-        lo, hi = ohlc[:, 2].min(), ohlc[:, 1].max(); pad = 0.12 * (hi - lo)
-        ax.set_ylim(lo - pad, hi + 0.50 * (hi - lo))
-        for (b0, b1, c), sp in zip(s.boxes, s.box_split):
+        lo, hi = ohlc[:, 2].min(), ohlc[:, 1].max(); rng_ = hi - lo
+        ax.set_ylim(lo - 0.28 * rng_, hi + 0.36 * rng_)
+        # both kinds of box use the SAME vertical rule: price range (lowest low, highest high) of the bars inside the time span
+        for k, ((b0, b1, c), sp) in enumerate(zip(s.boxes, s.box_split)):
             if sp == "val" and b0 >= w0 and b1 < w0 + 128:
-                ax.axvspan(b0 - w0 - 0.5, b1 - w0 + 0.5, ymin=0, ymax=0.78, color="#2e7d32", alpha=0.16, lw=0)
-                ax.text((b0 + b1) / 2 - w0, hi + 0.30 * (hi - lo), "ground truth: " + SHORT[c], ha="center", va="bottom", fontsize=5.6, color="#1b5e20")
+                plo, phi = s.box_prices[k]
+                ax.add_patch(Rectangle((b0 - w0 - 0.5, plo), b1 - b0 + 1, phi - plo, fc="#2e7d32", alpha=0.16, ec="#1b5e20", lw=0.6, zorder=1))
+                ax.text((b0 + b1) / 2 - w0, plo - 0.03 * rng_, "ground truth: " + SHORT[c], ha="center", va="top", fontsize=5.6, color="#1b5e20")
         for j, (st, en, c, sc) in enumerate(zip(det["start"], det["end"], det["cls"], det["score"])):
-            ax.add_patch(Rectangle((st - 0.5, lo - pad * 0.9), en - st + 1, (hi - lo) * 1.0, fill=False, ec="#1565c0", lw=0.7, ls="--", zorder=4))
-            ax.text((st + en) / 2, hi + (0.03 + 0.12 * (j % 2)) * (hi - lo), f"{SHORT[c]} {sc:.2f}", ha="center", va="bottom", fontsize=5.6, color="#0d47a1")
+            i0, i1 = max(int(round(st)), 0), min(int(round(en)), 127)
+            blo, bhi = ohlc[i0:i1 + 1, 2].min(), ohlc[i0:i1 + 1, 1].max()
+            ax.add_patch(Rectangle((st - 0.5, blo), en - st + 1, bhi - blo, fill=False, ec="#1565c0", lw=0.7, ls="--", zorder=4))
+            ax.text((st + en) / 2, bhi + (0.03 + 0.12 * (j % 2)) * rng_, f"{SHORT[c]} {sc:.2f}", ha="center", va="bottom", fontsize=5.6, color="#0d47a1")
         ax.set_yticks([]); ax.set_xlim(-1, 128); ax.tick_params(axis="x", labelsize=6, length=2)
         ax.set_ylabel(f"{key[1]} {key[2]}", fontsize=6)
         for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
