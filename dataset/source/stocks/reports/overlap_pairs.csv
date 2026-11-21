@@ -1,0 +1,10 @@
+asset,cls_a,tf_a,id_a,img_a,cls_b,tf_b,id_b,img_b,overlap,type
+NFLXUSUSD,double_bottom,1D,1,0104_NFLXUSUSD_1D.png,v_bottom,4H,4,0074_NFLXUSUSD_4H.png,0.9722222222222222,different class / different timeframe
+NFLXUSUSD,triple_bottom,15M,2,0009_NFLXUSUSD_15M.png,double_bottom,15M,3,0068_NFLXUSUSD_15M.png,1.0,different class / same timeframe
+NFLXUSUSD,triple_bottom,15M,2,0009_NFLXUSUSD_15M.png,double_top,15M,2,0043_NFLXUSUSD_15M.png,1.0,different class / same timeframe
+NFLXUSUSD,double_bottom,15M,3,0068_NFLXUSUSD_15M.png,double_top,15M,2,0043_NFLXUSUSD_15M.png,0.8235294117647058,different class / same timeframe
+NFLXUSUSD,triple_bottom,1D,1,0018_NFLXUSUSD_1D.png,head_shoulders,15M,7,0021_NFLXUSUSD_15M.png,1.0,different class / different timeframe
+NFLXUSUSD,triple_bottom,1D,1,0018_NFLXUSUSD_1D.png,double_bottom,4H,3,0120_NFLXUSUSD_4H.png,1.0,different class / different timeframe
+NFLXUSUSD,triple_bottom,1D,1,0018_NFLXUSUSD_1D.png,v_bottom,15M,16,0058_NFLXUSUSD_15M.png,0.3163265306122449,different class / different timeframe
+NFLXUSUSD,head_shoulders,1D,3,0025_NFLXUSUSD_1D.png,triple_top,15M,5,0017_NFLXUSUSD_15M.png,1.0,different class / different timeframe
+TSLAUSUSD,triple_bottom,4H,1,0044_TSLAUSUSD_4H.png,v_top,4H,2,0064_TSLAUSUSD_4H.png,0.14912280701754385,different class / same timeframe

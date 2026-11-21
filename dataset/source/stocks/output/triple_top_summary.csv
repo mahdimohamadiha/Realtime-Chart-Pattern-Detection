@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+AAPLUSUSD,15M,AAPLUSUSD_15M.csv,43105,15.0,file name,0.3508,16-60,1855,1902,489,8,0,8,8,8,8,1.0,8.0,65.2,"choppy_legs:84, middle_top_off_center:82, valley_too_shallow:81",ok
+AAPLUSUSD,1D,AAPLUSUSD_1D.csv,1662,1440.0,file name,2.195,16-60,92,96,23,0,0,0,0,0,0,,,,"higher_top_between_tops:10, valleys_not_level:6, choppy_legs:2",ok
+AAPLUSUSD,1H,AAPLUSUSD_1H.csv,11667,60.0,file name,0.7275,16-60,518,574,110,4,1,3,3,3,3,9.0,11.0,66.2,"higher_top_between_tops:20, valleys_not_level:19, middle_top_off_center:16",ok
+AAPLUSUSD,4H,AAPLUSUSD_4H.csv,3931,240.0,file name,1.3703,16-60,218,223,70,1,0,1,1,1,1,12.0,12.0,71.7,"valleys_not_level:31, higher_top_between_tops:12, valley_too_shallow:8",ok
+NFLXUSUSD,15M,NFLXUSUSD_15M.csv,43004,15.0,file name,0.5116,16-60,1914,1930,557,5,0,5,5,5,5,13.0,17.0,63.5,"choppy_legs:108, valleys_not_level:94, middle_top_off_center:82",ok
+NFLXUSUSD,1D,NFLXUSUSD_1D.csv,1658,1440.0,file name,3.298,16-60,90,98,38,1,0,1,1,1,1,18.0,18.0,55.5,"higher_top_between_tops:9, middle_top_off_center:8, choppy_legs:6",ok
+NFLXUSUSD,1H,NFLXUSUSD_1H.csv,11632,60.0,file name,1.0642,16-60,558,565,179,4,0,4,4,4,4,19.0,22.0,64.7,"valleys_not_level:30, middle_top_off_center:28, valley_too_shallow:28",ok
+NFLXUSUSD,4H,NFLXUSUSD_4H.csv,3915,240.0,file name,1.9548,16-60,203,197,62,2,0,2,2,2,2,23.0,24.0,62.7,"higher_top_between_tops:14, valleys_not_level:13, valley_too_shallow:11",ok
+TSLAUSUSD,15M,TSLAUSUSD_15M.csv,43175,15.0,file name,0.7053,16-60,1866,1879,421,12,0,12,12,12,12,25.0,36.0,66.2,"valleys_not_level:92, valley_too_shallow:68, choppy_legs:63",ok
+TSLAUSUSD,1D,TSLAUSUSD_1D.csv,1665,1440.0,file name,4.6518,16-60,91,105,37,0,0,0,0,0,0,,,,"higher_top_between_tops:8, valley_too_shallow:8, middle_top_off_center:5",ok
+TSLAUSUSD,1H,TSLAUSUSD_1H.csv,11676,60.0,file name,1.4945,16-60,517,536,138,1,0,1,1,1,1,37.0,37.0,63.7,"valleys_not_level:45, choppy_legs:24, valley_too_shallow:24",ok
+TSLAUSUSD,4H,TSLAUSUSD_4H.csv,3930,240.0,file name,2.8658,16-60,206,211,73,2,0,2,2,2,2,38.0,39.0,61.4,"higher_top_between_tops:15, valley_too_shallow:10, valleys_not_level:10",ok
