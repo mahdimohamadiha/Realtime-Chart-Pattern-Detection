@@ -1,0 +1,37 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+ADAUSDT,15M,ADAUSDT_15M.csv,186366,15.0,file name,0.6571,16-60,10134,10188,10546,39,8,31,31,31,31,1.0,31.0,65.3,"valley_not_a_swing:2427, valley_too_shallow:2286, higher_top_between_tops:1913",ok
+ADAUSDT,1D,ADAUSDT_1D.csv,1974,1440.0,file name,8.0848,16-60,68,80,13,0,0,0,0,0,0,,,,"valley_too_shallow:5, middle_top_off_center:3, breakouts_too_far_apart:2",ok
+ADAUSDT,1H,ADAUSDT_1H.csv,47236,60.0,file name,1.3773,16-60,2395,2422,1833,4,1,3,3,3,3,32.0,34.0,75.2,"valley_too_shallow:669, valley_not_a_swing:355, higher_top_between_tops:303",ok
+ADAUSDT,4H,ADAUSDT_4H.csv,11830,240.0,file name,2.9729,16-60,523,513,250,2,0,2,2,2,2,35.0,36.0,62.8,"valley_too_shallow:146, valley_not_a_swing:36, middle_top_off_center:27",ok
+BTCUSD,15M,BTCUSD_15M.csv,156779,15.0,file name,0.4203,16-60,6972,7168,2229,28,1,27,27,27,27,37.0,63.0,63.8,"valley_too_shallow:441, middle_top_off_center:380, higher_top_between_tops:313",ok
+BTCUSD,1D,BTCUSD_1D.csv,1967,1440.0,file name,5.3051,16-60,80,86,16,0,0,0,0,0,0,,,,"higher_top_between_tops:4, middle_top_off_center:3, valley_too_shallow:3",ok
+BTCUSD,1H,BTCUSD_1H.csv,39214,60.0,file name,0.9384,16-60,1498,1593,271,1,0,1,1,1,1,64.0,64.0,56.4,"valley_too_shallow:47, middle_top_off_center:44, higher_top_between_tops:42",ok
+BTCUSD,4H,BTCUSD_4H.csv,10121,240.0,file name,2.0952,16-60,390,423,83,0,0,0,0,0,0,,,,"valley_too_shallow:16, middle_top_off_center:15, higher_top_between_tops:12",ok
+DOGEUSDT,15M,DOGEUSDT_15M.csv,143825,15.0,file name,0.5996,16-60,6105,6138,5859,26,6,20,20,20,20,65.0,84.0,65.5,"valley_not_a_swing:1484, middle_top_off_center:1451, higher_top_between_tops:888",ok
+DOGEUSDT,1D,DOGEUSDT_1D.csv,1530,1440.0,file name,7.5138,16-60,49,56,4,0,0,0,0,0,0,,,,"valley_not_a_swing:2, valley_too_shallow:2",ok
+DOGEUSDT,1H,DOGEUSDT_1H.csv,36599,60.0,file name,1.2534,16-60,1418,1421,734,2,0,2,2,2,2,85.0,86.0,65.3,"valley_not_a_swing:241, middle_top_off_center:189, valley_too_shallow:146",ok
+DOGEUSDT,4H,DOGEUSDT_4H.csv,9171,240.0,file name,2.7063,16-60,373,389,163,0,0,0,0,0,0,,,,"valley_too_shallow:49, middle_top_off_center:38, valley_not_a_swing:35",ok
+ETCUSDT,15M,ETCUSDT_15M.csv,167020,15.0,file name,0.6527,16-60,8571,8802,5478,64,19,45,45,45,45,87.0,131.0,65.4,"valley_too_shallow:1449, higher_top_between_tops:1012, middle_top_off_center:767",ok
+ETCUSDT,1D,ETCUSDT_1D.csv,1918,1440.0,file name,7.7019,16-60,70,74,6,0,0,0,0,0,0,,,,"higher_top_between_tops:3, choppy_legs:2, valley_too_shallow:1",ok
+ETCUSDT,1H,ETCUSDT_1H.csv,44176,60.0,file name,1.3631,16-60,2047,2083,1101,9,3,6,6,6,6,132.0,137.0,68.6,"valley_too_shallow:318, higher_top_between_tops:200, middle_top_off_center:155",ok
+ETCUSDT,4H,ETCUSDT_4H.csv,11444,240.0,file name,2.8859,16-60,437,465,67,1,0,1,1,1,1,138.0,138.0,58.9,"valley_too_shallow:20, higher_top_between_tops:9, middle_top_off_center:9",ok
+ETHUSD,15M,ETHUSD_15M.csv,143741,15.0,file name,0.6105,16-60,6271,6658,2215,24,3,21,21,21,21,139.0,159.0,63.6,"valley_too_shallow:549, middle_top_off_center:332, higher_top_between_tops:326",ok
+ETHUSD,1D,ETHUSD_1D.csv,1793,1440.0,file name,6.9325,16-60,75,82,10,0,0,0,0,0,0,,,,"no_prior_neckline_break:3, valley_too_shallow:2, valleys_not_level:2",ok
+ETHUSD,1H,ETHUSD_1H.csv,35944,60.0,file name,1.2985,16-60,1393,1457,333,3,0,3,3,3,3,160.0,162.0,62.7,"valley_too_shallow:94, choppy_legs:55, valleys_not_level:50",ok
+ETHUSD,4H,ETHUSD_4H.csv,9251,240.0,file name,2.7754,16-60,358,395,77,2,0,2,2,2,2,163.0,164.0,60.4,"valley_too_shallow:15, middle_top_off_center:11, no_prior_neckline_break:9",ok
+LINKUSDT,15M,LINKUSDT_15M.csv,153057,15.0,file name,0.7866,16-60,8234,8516,5999,96,32,64,64,64,64,165.0,228.0,65.4,"higher_top_between_tops:1272, valley_too_shallow:1167, middle_top_off_center:986",ok
+LINKUSDT,1D,LINKUSDT_1D.csv,1699,1440.0,file name,9.3216,16-60,63,76,6,0,0,0,0,0,0,,,,"higher_top_between_tops:2, middle_top_off_center:2, choppy_legs:1",ok
+LINKUSDT,1H,LINKUSDT_1H.csv,40236,60.0,file name,1.6093,16-60,1879,1973,939,18,8,10,10,10,10,229.0,238.0,65.9,"valley_too_shallow:269, middle_top_off_center:141, higher_top_between_tops:132",ok
+LINKUSDT,4H,LINKUSDT_4H.csv,10185,240.0,file name,3.3616,16-60,416,459,108,4,1,3,3,3,3,239.0,241.0,59.9,"valley_too_shallow:35, middle_top_off_center:14, higher_top_between_tops:13",ok
+LTCUSDT,15M,LTCUSDT_15M.csv,194914,15.0,file name,0.6435,16-60,9952,10204,6353,62,8,54,54,54,54,242.0,295.0,65.9,"valley_too_shallow:1735, higher_top_between_tops:1268, middle_top_off_center:870",ok
+LTCUSDT,1D,LTCUSDT_1D.csv,2099,1440.0,file name,7.6713,16-60,71,82,6,0,0,0,0,0,0,,,,"valley_too_shallow:4, no_prior_neckline_break:2",ok
+LTCUSDT,1H,LTCUSDT_1H.csv,50101,60.0,file name,1.3383,16-60,2171,2213,839,10,1,9,9,9,9,296.0,304.0,64.3,"valley_too_shallow:271, middle_top_off_center:116, higher_top_between_tops:108",ok
+LTCUSDT,4H,LTCUSDT_4H.csv,12573,240.0,file name,2.8925,16-60,485,507,105,3,1,2,2,2,2,305.0,306.0,58.5,"valley_too_shallow:28, valley_not_a_swing:15, higher_top_between_tops:12",ok
+SOLUSDT,15M,SOLUSDT_15M.csv,105830,15.0,file name,0.8487,16-60,5346,5536,2650,56,11,45,45,45,45,307.0,351.0,64.0,"higher_top_between_tops:518, valley_too_shallow:442, middle_top_off_center:401",ok
+SOLUSDT,1D,SOLUSDT_1D.csv,1127,1440.0,file name,10.3109,16-60,40,44,11,0,0,0,0,0,0,,,,"valley_too_shallow:6, breakouts_too_far_apart:4, valley_not_a_swing:1",ok
+SOLUSDT,1H,SOLUSDT_1H.csv,26987,60.0,file name,1.8113,16-60,1179,1170,331,5,2,3,3,3,3,352.0,354.0,65.3,"valley_too_shallow:73, middle_top_off_center:51, valleys_not_level:48",ok
+SOLUSDT,4H,SOLUSDT_4H.csv,6757,240.0,file name,3.8736,16-60,277,301,57,1,0,1,1,1,1,355.0,355.0,68.2,"valley_too_shallow:15, middle_top_off_center:11, no_prior_neckline_break:8",ok
+XRPUSDT,15M,XRPUSDT_15M.csv,99929,15.0,file name,0.6224,16-60,4552,4686,1965,28,5,23,23,23,23,356.0,378.0,64.5,"valley_too_shallow:422, higher_top_between_tops:351, middle_top_off_center:266",ok
+XRPUSDT,1D,XRPUSDT_1D.csv,1732,1440.0,file name,7.3368,16-60,53,70,8,1,0,1,1,1,1,379.0,379.0,59.9,"breakouts_too_far_apart:2, valley_too_shallow:2, choppy_legs:1",ok
+XRPUSDT,1H,XRPUSDT_1H.csv,41404,60.0,file name,1.243,16-60,1613,1658,407,5,0,5,5,5,5,380.0,384.0,65.1,"valley_too_shallow:99, higher_top_between_tops:65, middle_top_off_center:54",ok
+XRPUSDT,4H,XRPUSDT_4H.csv,10371,240.0,file name,2.694,16-60,373,395,75,1,0,1,1,1,1,385.0,385.0,64.0,"valley_too_shallow:19, valleys_not_level:14, breakouts_too_far_apart:13",ok

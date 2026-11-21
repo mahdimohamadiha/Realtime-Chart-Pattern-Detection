@@ -1,0 +1,37 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+ADAUSDT,15M,ADAUSDT_15M.csv,186366,15.0,file name,0.6571,10-40,10134,10188,850,55,17,38,38,38,38,1.0,38.0,75.2,"trough_not_a_swing_low:479, shoulder_too_close_to_neckline:117, troughs_not_level:72",ok
+ADAUSDT,1D,ADAUSDT_1D.csv,1974,1440.0,file name,8.0848,10-40,68,80,0,0,0,0,0,0,0,,,,,ok
+ADAUSDT,1H,ADAUSDT_1H.csv,47236,60.0,file name,1.3773,10-40,2395,2422,152,10,2,8,8,8,8,39.0,46.0,74.4,"trough_not_a_swing_low:88, shoulder_too_close_to_neckline:26, no_neckline_breakdown:7",ok
+ADAUSDT,4H,ADAUSDT_4H.csv,11830,240.0,file name,2.9729,10-40,523,513,24,1,0,1,1,1,1,47.0,47.0,75.1,"trough_not_a_swing_low:15, no_neckline_breakdown:5, breakouts_too_far_apart:1",ok
+BTCUSD,15M,BTCUSD_15M.csv,156779,15.0,file name,0.4203,10-40,6972,7168,254,23,0,23,23,23,23,48.0,70.0,71.1,"trough_not_a_swing_low:62, shoulder_too_close_to_neckline:37, no_neckline_breakdown:36",ok
+BTCUSD,1D,BTCUSD_1D.csv,1967,1440.0,file name,5.3051,10-40,80,86,3,0,0,0,0,0,0,,,,trough_not_a_swing_low:3,ok
+BTCUSD,1H,BTCUSD_1H.csv,39214,60.0,file name,0.9384,10-40,1498,1593,35,3,0,3,3,3,3,71.0,73.0,69.6,"trough_not_a_swing_low:11, choppy_flanks:6, no_neckline_breakdown:5",ok
+BTCUSD,4H,BTCUSD_4H.csv,10121,240.0,file name,2.0952,10-40,390,423,10,1,0,1,1,1,1,74.0,74.0,70.6,"trough_not_a_swing_low:6, no_neckline_breakdown:3",ok
+DOGEUSDT,15M,DOGEUSDT_15M.csv,143825,15.0,file name,0.5996,10-40,6105,6138,375,45,18,27,27,27,27,75.0,101.0,72.9,"trough_not_a_swing_low:137, shoulder_too_close_to_neckline:51, no_prior_neckline_break:40",ok
+DOGEUSDT,1D,DOGEUSDT_1D.csv,1530,1440.0,file name,7.5138,10-40,49,56,1,0,0,0,0,0,0,,,,shoulder_too_close_to_neckline:1,ok
+DOGEUSDT,1H,DOGEUSDT_1H.csv,36599,60.0,file name,1.2534,10-40,1418,1421,43,12,3,9,9,9,9,102.0,110.0,76.5,"trough_not_a_swing_low:11, shoulder_too_close_to_neckline:9, no_prior_neckline_break:5",ok
+DOGEUSDT,4H,DOGEUSDT_4H.csv,9171,240.0,file name,2.7063,10-40,373,389,12,1,0,1,1,1,1,111.0,111.0,84.1,"trough_not_a_swing_low:8, no_prior_neckline_break:1, no_prior_uptrend:1",ok
+ETCUSDT,15M,ETCUSDT_15M.csv,167020,15.0,file name,0.6527,10-40,8571,8802,537,86,24,62,62,62,62,112.0,173.0,73.8,"trough_not_a_swing_low:163, no_prior_neckline_break:65, shoulder_too_close_to_neckline:63",ok
+ETCUSDT,1D,ETCUSDT_1D.csv,1918,1440.0,file name,7.7019,10-40,70,74,4,0,0,0,0,0,0,,,,trough_not_a_swing_low:4,ok
+ETCUSDT,1H,ETCUSDT_1H.csv,44176,60.0,file name,1.3631,10-40,2047,2083,98,18,4,14,14,14,14,174.0,187.0,74.6,"trough_not_a_swing_low:28, troughs_not_level:14, no_neckline_breakdown:12",ok
+ETCUSDT,4H,ETCUSDT_4H.csv,11444,240.0,file name,2.8859,10-40,437,465,7,1,0,1,1,1,1,188.0,188.0,83.1,"breakouts_too_far_apart:2, trough_not_a_swing_low:2, no_neckline_breakdown:1",ok
+ETHUSD,15M,ETHUSD_15M.csv,143741,15.0,file name,0.6105,10-40,6271,6658,223,29,0,29,29,29,29,189.0,217.0,69.4,"trough_not_a_swing_low:52, no_prior_neckline_break:42, no_neckline_breakdown:29",ok
+ETHUSD,1D,ETHUSD_1D.csv,1793,1440.0,file name,6.9325,10-40,75,82,4,1,0,1,1,1,1,218.0,218.0,69.1,"trough_not_a_swing_low:2, troughs_not_level:1",ok
+ETHUSD,1H,ETHUSD_1H.csv,35944,60.0,file name,1.2985,10-40,1393,1457,27,2,0,2,2,2,2,219.0,220.0,75.0,"trough_not_a_swing_low:8, no_neckline_breakdown:6, shoulder_too_close_to_neckline:6",ok
+ETHUSD,4H,ETHUSD_4H.csv,9251,240.0,file name,2.7754,10-40,358,395,7,1,0,1,1,1,1,221.0,221.0,69.9,"trough_not_a_swing_low:3, breakouts_too_far_apart:2, no_neckline_breakdown:1",ok
+LINKUSDT,15M,LINKUSDT_15M.csv,153057,15.0,file name,0.7866,10-40,8234,8516,626,102,34,68,68,68,68,222.0,289.0,74.0,"trough_not_a_swing_low:227, no_neckline_breakdown:64, shoulder_too_close_to_neckline:64",ok
+LINKUSDT,1D,LINKUSDT_1D.csv,1699,1440.0,file name,9.3216,10-40,63,76,1,0,0,0,0,0,0,,,,no_prior_neckline_break:1,ok
+LINKUSDT,1H,LINKUSDT_1H.csv,40236,60.0,file name,1.6093,10-40,1879,1973,100,10,2,8,8,8,8,290.0,297.0,71.9,"trough_not_a_swing_low:45, no_prior_neckline_break:10, no_neckline_breakdown:8",ok
+LINKUSDT,4H,LINKUSDT_4H.csv,10185,240.0,file name,3.3616,10-40,416,459,11,0,0,0,0,0,0,,,,"trough_not_a_swing_low:7, breakouts_too_far_apart:1, no_neckline_breakdown:1",ok
+LTCUSDT,15M,LTCUSDT_15M.csv,194914,15.0,file name,0.6435,10-40,9952,10204,581,115,43,72,72,72,72,298.0,369.0,74.5,"trough_not_a_swing_low:196, no_neckline_breakdown:63, no_prior_neckline_break:62",ok
+LTCUSDT,1D,LTCUSDT_1D.csv,2099,1440.0,file name,7.6713,10-40,71,82,1,1,0,1,1,1,1,370.0,370.0,75.6,,ok
+LTCUSDT,1H,LTCUSDT_1H.csv,50101,60.0,file name,1.3383,10-40,2171,2213,68,8,0,8,8,8,8,371.0,378.0,70.5,"trough_not_a_swing_low:22, shoulder_too_close_to_neckline:11, no_prior_neckline_break:10",ok
+LTCUSDT,4H,LTCUSDT_4H.csv,12573,240.0,file name,2.8925,10-40,485,507,18,2,0,2,2,2,2,379.0,380.0,72.2,"trough_not_a_swing_low:8, breakouts_too_far_apart:3, no_neckline_breakdown:3",ok
+SOLUSDT,15M,SOLUSDT_15M.csv,105830,15.0,file name,0.8487,10-40,5346,5536,319,50,12,38,38,38,38,381.0,418.0,74.3,"trough_not_a_swing_low:102, no_neckline_breakdown:40, no_prior_neckline_break:34",ok
+SOLUSDT,1D,SOLUSDT_1D.csv,1127,1440.0,file name,10.3109,10-40,40,44,2,0,0,0,0,0,0,,,,"breakouts_too_far_apart:1, trough_not_a_swing_low:1",ok
+SOLUSDT,1H,SOLUSDT_1H.csv,26987,60.0,file name,1.8113,10-40,1179,1170,43,4,0,4,4,4,4,419.0,422.0,68.3,"trough_not_a_swing_low:12, breakouts_too_far_apart:7, no_neckline_breakdown:6",ok
+SOLUSDT,4H,SOLUSDT_4H.csv,6757,240.0,file name,3.8736,10-40,277,301,8,1,0,1,1,1,1,423.0,423.0,71.7,"no_prior_neckline_break:2, trough_not_a_swing_low:2, choppy_flanks:1",ok
+XRPUSDT,15M,XRPUSDT_15M.csv,99929,15.0,file name,0.6224,10-40,4552,4686,214,34,3,31,31,31,31,424.0,454.0,73.5,"trough_not_a_swing_low:60, no_prior_neckline_break:31, shoulder_too_close_to_neckline:22",ok
+XRPUSDT,1D,XRPUSDT_1D.csv,1732,1440.0,file name,7.3368,10-40,53,70,0,0,0,0,0,0,0,,,,,ok
+XRPUSDT,1H,XRPUSDT_1H.csv,41404,60.0,file name,1.243,10-40,1613,1658,60,11,0,11,11,11,11,455.0,465.0,71.4,"trough_not_a_swing_low:18, no_neckline_breakdown:9, no_prior_neckline_break:7",ok
+XRPUSDT,4H,XRPUSDT_4H.csv,10371,240.0,file name,2.694,10-40,373,395,10,0,0,0,0,0,0,,,,"trough_not_a_swing_low:4, shoulder_too_close_to_neckline:3, breakouts_too_far_apart:2",ok

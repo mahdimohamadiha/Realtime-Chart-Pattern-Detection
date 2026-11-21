@@ -1,0 +1,9 @@
+pattern,key,csv_files_processed,csv_files_with_error,images,csv_files_exported,confirmed,first_number,last_number,images_on_disk,csv_on_disk,check,folder,csv_folder
+V-Top,v_top,36,0,544,544,544,1,544,544,544,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/v_top_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/v_top_patterns_csv
+V-Bottom,v_bottom,36,0,658,658,658,1,658,658,658,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/v_bottom_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/v_bottom_patterns_csv
+Double Top,double_top,36,0,1167,1167,1167,1,1167,1167,1167,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/double_top_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/double_top_patterns_csv
+Double Bottom,double_bottom,36,0,1370,1370,1370,1,1370,1370,1370,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/double_bottom_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/double_bottom_patterns_csv
+Triple Top,triple_top,36,0,385,385,385,1,385,385,385,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/triple_top_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/triple_top_patterns_csv
+Triple Bottom,triple_bottom,36,0,415,415,415,1,415,415,415,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/triple_bottom_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/triple_bottom_patterns_csv
+Head and Shoulders,head_and_shoulders,36,0,465,465,465,1,465,465,465,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/head_shoulders_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/head_shoulders_patterns_csv
+Inverse Head and Shoulders,inverse_head_and_shoulders,36,0,592,592,592,1,592,592,592,OK,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/inverse_head_shoulders_patterns,/marimo/Crypto-Chart-Pattern-Dataset-Generation/output/inverse_head_shoulders_patterns_csv
