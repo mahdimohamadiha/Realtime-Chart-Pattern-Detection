@@ -1,6 +1,6 @@
 # Review guidelines for the new test set
 
-Version 1.0. **Commit this file before anyone opens the test pool, and do not change the rules afterwards** (add dated notes instead).
+Version 1.1 (1.0 had measurements that cannot be judged by eye - replaced by visual cues before any review started). **Commit this file before anyone opens the test pool, and do not change the rules afterwards** (add dated notes instead).
 Applies to reviewer_1, reviewer_2 and the adjudicator. Work alone, do not discuss individual items before the adjudication.
 
 ## 1. Task
@@ -27,9 +27,9 @@ part of the window; judge the formation in the middle, and check that the lead-i
    decisive candle, and the image ends there. No break, a barely touched neckline, or a break only by a wick: reject.
 4. **No dominant clutter.** Between and around the key points there are no further swings of comparable size that would make a trader read a
    different pattern (e.g. five peaks instead of three, a flag in the middle). Small noise candles inside a leg are fine.
-5. **Proportion.** The pattern is clearly larger than the typical candle (height of the formation at least ~5 average candle ranges) and not
-   stretched: no single leg lasts longer than about half of the whole pattern, and the key points are spread over the window, not squeezed
-   into one corner.
+5. **Proportion (judge by eye).** The formation is clearly taller than a handful of candles: it fills a good part of the picture height and looks like
+   a real structure, not a flat strip with a few bumps. No single leg looks like a long, slow drift compared with the rest, and the key points are
+   spread across the picture, not squeezed into one corner.
 6. **Readable at normal size.** If you need to zoom in to find the key points, reject.
 
 ## 5. Class descriptions
@@ -72,7 +72,7 @@ Reject: shoulders very unequal, head hardly higher than the shoulders, neckline 
 ## 6. Reject immediately when
 - the key points of the class cannot be identified without lines drawn on the chart;
 - two classes fit equally well (e.g. a double top that could be a triple top; a head and shoulders with an almost equal head);
-- the pattern is mostly gaps / very few bars (fewer than ~12 candles) or a single extremely long candle dominates the picture;
+- there are so few candles that the key points cannot be told apart (you can count them: about 12 or fewer), or one very long candle dominates the picture;
 - price action is dominated by an obviously flat, illiquid series (many identical candles);
 - the image is cut so that a key point or the break is missing.
 
@@ -86,7 +86,7 @@ it is filed under; if you think it is a different class, reject it. (Repeated ev
 - Sessions of at most ~45 minutes; the pilot comes first: 100 random candidates, both reviewers, then compute kappa
   (`scripts/review_check.py`) and discuss *only* the pilot items. Fix unclear wording here by adding a dated note below; then start the real review.
   Pilot items are not reused in the real batches.
-- Aim for kappa >= 0.6 on the pilot. If lower, the written criteria are the problem: clarify them before continuing.
+- Everything here is meant to be judged by eye; if a rule needs a measurement, ignore the measurement and ask: does it look like it? Aim for kappa >= 0.6 on the pilot. If lower, the written criteria are the problem: clarify them before continuing.
 - Do not edit images or CSVs. Do not rename files or change the class folder.
 - Report at the end: your name, date, time spent, and how many candidates you were unsure about.
 
