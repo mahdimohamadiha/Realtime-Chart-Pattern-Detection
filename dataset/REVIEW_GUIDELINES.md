@@ -9,7 +9,7 @@ and everything except the image. Work alone; do not discuss items with the other
 
 ## One rule
 **Accept only if an experienced trader would name it as this class at first sight, without any lines drawn. If you must look twice or imagine
-missing parts: reject.** (A wrong accept hurts the benchmark; a wrong reject costs one example.)
+missing parts: reject.** (The gold set must contain only unambiguous patterns. A doubtful candidate that you reject is not counted against any model: in the evaluation it is ignored, so a detector is not penalised for finding it.)
 
 ## Must all be true to accept
 1. **Clear key points:** the peaks / troughs / shoulders are distinct swings, not one of many similar wiggles.
