@@ -1,0 +1,21 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+DEUIDXEUR,15M,DEUIDXEUR_15M.csv,200000,15.0,file name,0.1355,10-40,8537,8752,451,58,9,49,49,49,49,1.0,49.0,73.9,"peak_not_a_swing_high:112, no_prior_neckline_break:75, shoulder_too_close_to_neckline:52",ok
+DEUIDXEUR,1D,DEUIDXEUR_1D.csv,2965,1440.0,file name,1.3629,10-40,134,140,8,1,0,1,1,1,1,50.0,50.0,66.8,"peak_not_a_swing_high:6, no_neckline_breakout:1",ok
+DEUIDXEUR,1H,DEUIDXEUR_1H.csv,53521,60.0,file name,0.2739,10-40,2244,2320,118,11,0,11,11,11,11,51.0,61.0,70.3,"peak_not_a_swing_high:41, no_prior_neckline_break:19, shoulder_too_close_to_neckline:15",ok
+DEUIDXEUR,4H,DEUIDXEUR_4H.csv,15058,240.0,file name,0.5483,10-40,658,674,48,13,2,11,11,11,11,62.0,72.0,72.9,"peak_not_a_swing_high:15, peaks_not_level:6, no_prior_neckline_break:4",ok
+GBRIDXGBP,15M,GBRIDXGBP_15M.csv,200000,15.0,file name,0.1158,10-40,8921,9150,478,57,4,53,53,53,53,73.0,125.0,74.3,"peak_not_a_swing_high:117, no_prior_neckline_break:75, no_neckline_breakout:60",ok
+GBRIDXGBP,1D,GBRIDXGBP_1D.csv,2647,1440.0,file name,1.2376,10-40,113,123,7,0,0,0,0,0,0,,,,"no_prior_neckline_break:3, peak_not_a_swing_high:2, breaks_too_far_apart:1",ok
+GBRIDXGBP,1H,GBRIDXGBP_1H.csv,52662,60.0,file name,0.2353,10-40,2315,2375,116,14,0,14,14,14,14,126.0,139.0,73.3,"peak_not_a_swing_high:45, no_prior_neckline_break:15, no_neckline_breakout:13",ok
+GBRIDXGBP,4H,GBRIDXGBP_4H.csv,14686,240.0,file name,0.4693,10-40,651,685,58,16,5,11,11,11,11,140.0,150.0,72.2,"peak_not_a_swing_high:18, no_neckline_breakout:10, no_prior_neckline_break:7",ok
+USA30IDXUSD,15M,USA30IDXUSD_15M.csv,200000,15.0,file name,0.1043,10-40,8333,8599,442,65,11,54,54,54,54,151.0,204.0,75.0,"peak_not_a_swing_high:120, no_prior_neckline_break:62, shoulder_too_close_to_neckline:60",ok
+USA30IDXUSD,1D,USA30IDXUSD_1D.csv,3007,1440.0,file name,1.0748,10-40,130,143,8,0,0,0,0,0,0,,,,"choppy_flanks:2, neckline_broken_inside_pattern:2, no_neckline_breakout:1",ok
+USA30IDXUSD,1H,USA30IDXUSD_1H.csv,54118,60.0,file name,0.2122,10-40,2248,2360,117,19,6,13,13,13,13,205.0,217.0,71.7,"peak_not_a_swing_high:35, shoulder_too_close_to_neckline:18, no_prior_neckline_break:16",ok
+USA30IDXUSD,4H,USA30IDXUSD_4H.csv,15281,240.0,file name,0.4168,10-40,664,697,55,13,1,12,12,12,12,218.0,229.0,73.3,"peak_not_a_swing_high:13, no_prior_neckline_break:10, no_neckline_breakout:9",ok
+USA500IDXUSD,15M,USA500IDXUSD_15M.csv,200000,15.0,file name,0.1071,10-40,8678,8959,494,64,4,60,60,60,60,230.0,289.0,72.3,"peak_not_a_swing_high:143, no_prior_neckline_break:90, no_neckline_breakout:59",ok
+USA500IDXUSD,1D,USA500IDXUSD_1D.csv,2653,1440.0,file name,1.2155,10-40,122,130,4,0,0,0,0,0,0,,,,"no_neckline_breakout:2, no_prior_neckline_break:1, shoulder_too_close_to_neckline:1",ok
+USA500IDXUSD,1H,USA500IDXUSD_1H.csv,53257,60.0,file name,0.2184,10-40,2300,2374,113,29,7,22,22,22,22,290.0,311.0,74.8,"peak_not_a_swing_high:27, choppy_flanks:12, no_neckline_breakout:12",ok
+USA500IDXUSD,4H,USA500IDXUSD_4H.csv,14871,240.0,file name,0.4301,10-40,652,716,63,12,1,11,11,11,11,312.0,322.0,74.3,"peak_not_a_swing_high:27, no_neckline_breakout:8, no_prior_neckline_break:7",ok
+USATECHIDXUSD,15M,USATECHIDXUSD_15M.csv,200000,15.0,file name,0.1382,10-40,8140,8476,447,52,8,44,44,44,44,323.0,366.0,72.9,"peak_not_a_swing_high:100, shoulder_too_close_to_neckline:74, no_prior_neckline_break:73",ok
+USATECHIDXUSD,1D,USATECHIDXUSD_1D.csv,2667,1440.0,file name,1.5307,10-40,119,134,15,1,0,1,1,1,1,367.0,367.0,87.6,"no_neckline_breakout:3, no_prior_neckline_break:3, peak_not_a_swing_high:3",ok
+USATECHIDXUSD,1H,USATECHIDXUSD_1H.csv,53527,60.0,file name,0.2746,10-40,2202,2357,111,14,1,13,13,13,13,368.0,380.0,74.6,"peak_not_a_swing_high:34, no_prior_neckline_break:16, no_neckline_breakout:15",ok
+USATECHIDXUSD,4H,USATECHIDXUSD_4H.csv,14944,240.0,file name,0.5401,10-40,661,668,50,7,0,7,7,7,7,381.0,387.0,73.8,"peak_not_a_swing_high:15, choppy_flanks:8, no_prior_neckline_break:7",ok

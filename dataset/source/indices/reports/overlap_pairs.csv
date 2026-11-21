@@ -1,0 +1,4 @@
+asset,cls_a,tf_a,id_a,img_a,cls_b,tf_b,id_b,img_b,overlap,type
+GBRIDXGBP,double_bottom,1H,36,0363_GBRIDXGBP_1H.png,head_shoulders,1H,9,0087_GBRIDXGBP_1H.png,0.1935483870967742,different class / same timeframe
+GBRIDXGBP,v_top,15M,57,0122_GBRIDXGBP_15M.png,triple_bottom,15M,36,0097_GBRIDXGBP_15M.png,0.07692307692307693,different class / same timeframe
+USA30IDXUSD,triple_bottom,1H,12,0171_USA30IDXUSD_1H.png,double_bottom,1H,46,0581_USA30IDXUSD_1H.png,1.0,different class / same timeframe

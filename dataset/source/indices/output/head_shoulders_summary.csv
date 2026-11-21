@@ -1,0 +1,21 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+DEUIDXEUR,15M,DEUIDXEUR_15M.csv,200000,15.0,file name,0.1355,10-40,8537,8752,336,38,7,31,31,31,31,1.0,31.0,73.0,"trough_not_a_swing_low:88, no_prior_neckline_break:59, shoulder_too_close_to_neckline:47",ok
+DEUIDXEUR,1D,DEUIDXEUR_1D.csv,2965,1440.0,file name,1.3629,10-40,134,140,2,1,0,1,1,1,1,32.0,32.0,75.3,trough_not_a_swing_low:1,ok
+DEUIDXEUR,1H,DEUIDXEUR_1H.csv,53521,60.0,file name,0.2739,10-40,2244,2320,56,3,0,3,3,3,3,33.0,35.0,71.1,"trough_not_a_swing_low:13, no_neckline_breakdown:8, no_prior_neckline_break:8",ok
+DEUIDXEUR,4H,DEUIDXEUR_4H.csv,15058,240.0,file name,0.5483,10-40,658,674,26,3,0,3,3,3,3,36.0,38.0,67.0,"no_prior_neckline_break:11, shoulder_too_close_to_neckline:5, trough_not_a_swing_low:4",ok
+GBRIDXGBP,15M,GBRIDXGBP_15M.csv,200000,15.0,file name,0.1158,10-40,8921,9150,391,41,1,40,40,40,40,39.0,78.0,71.9,"trough_not_a_swing_low:87, no_prior_neckline_break:73, shoulder_too_close_to_neckline:56",ok
+GBRIDXGBP,1D,GBRIDXGBP_1D.csv,2647,1440.0,file name,1.2376,10-40,113,123,2,0,0,0,0,0,0,,,,"no_neckline_breakdown:1, trough_not_a_swing_low:1",ok
+GBRIDXGBP,1H,GBRIDXGBP_1H.csv,52662,60.0,file name,0.2353,10-40,2315,2375,86,11,0,11,11,11,11,79.0,89.0,70.1,"trough_not_a_swing_low:20, no_prior_neckline_break:17, choppy_flanks:9",ok
+GBRIDXGBP,4H,GBRIDXGBP_4H.csv,14686,240.0,file name,0.4693,10-40,651,685,22,1,0,1,1,1,1,90.0,90.0,56.7,"trough_not_a_swing_low:7, breakouts_too_far_apart:4, no_prior_neckline_break:4",ok
+USA30IDXUSD,15M,USA30IDXUSD_15M.csv,200000,15.0,file name,0.1043,10-40,8333,8599,294,25,2,23,23,23,23,91.0,113.0,70.4,"trough_not_a_swing_low:55, no_prior_neckline_break:48, shoulder_too_close_to_neckline:48",ok
+USA30IDXUSD,1D,USA30IDXUSD_1D.csv,3007,1440.0,file name,1.0748,10-40,130,143,5,1,0,1,1,1,1,114.0,114.0,74.4,"no_prior_neckline_break:3, choppy_flanks:1",ok
+USA30IDXUSD,1H,USA30IDXUSD_1H.csv,54118,60.0,file name,0.2122,10-40,2248,2360,54,7,1,6,6,6,6,115.0,120.0,70.3,"shoulder_too_close_to_neckline:14, trough_not_a_swing_low:9, no_prior_neckline_break:7",ok
+USA30IDXUSD,4H,USA30IDXUSD_4H.csv,15281,240.0,file name,0.4168,10-40,664,697,28,9,2,7,7,7,7,121.0,127.0,70.9,"trough_not_a_swing_low:9, no_prior_neckline_break:3, no_neckline_breakdown:2",ok
+USA500IDXUSD,15M,USA500IDXUSD_15M.csv,200000,15.0,file name,0.1071,10-40,8678,8959,374,39,2,37,37,37,37,128.0,164.0,69.9,"no_prior_neckline_break:72, trough_not_a_swing_low:71, shoulder_too_close_to_neckline:48",ok
+USA500IDXUSD,1D,USA500IDXUSD_1D.csv,2653,1440.0,file name,1.2155,10-40,122,130,6,1,0,1,1,1,1,165.0,165.0,78.1,"no_neckline_breakdown:3, no_prior_uptrend:1, trough_not_a_swing_low:1",ok
+USA500IDXUSD,1H,USA500IDXUSD_1H.csv,53257,60.0,file name,0.2184,10-40,2300,2374,87,6,1,5,5,5,5,166.0,170.0,69.1,"shoulder_too_close_to_neckline:21, no_prior_neckline_break:18, trough_not_a_swing_low:14",ok
+USA500IDXUSD,4H,USA500IDXUSD_4H.csv,14871,240.0,file name,0.4301,10-40,652,716,30,3,0,3,3,3,3,171.0,173.0,72.6,"no_prior_neckline_break:6, trough_not_a_swing_low:6, choppy_flanks:4",ok
+USATECHIDXUSD,15M,USATECHIDXUSD_15M.csv,200000,15.0,file name,0.1382,10-40,8140,8476,279,22,1,21,21,21,21,174.0,194.0,70.2,"no_prior_neckline_break:53, trough_not_a_swing_low:52, troughs_not_level:43",ok
+USATECHIDXUSD,1D,USATECHIDXUSD_1D.csv,2667,1440.0,file name,1.5307,10-40,119,134,12,3,0,3,3,3,3,195.0,197.0,62.9,"troughs_not_level:3, no_prior_neckline_break:2, trough_not_a_swing_low:2",ok
+USATECHIDXUSD,1H,USATECHIDXUSD_1H.csv,53527,60.0,file name,0.2746,10-40,2202,2357,80,8,0,8,8,8,8,198.0,205.0,76.7,"trough_not_a_swing_low:18, no_prior_neckline_break:16, no_neckline_breakdown:12",ok
+USATECHIDXUSD,4H,USATECHIDXUSD_4H.csv,14944,240.0,file name,0.5401,10-40,661,668,32,9,2,7,7,7,7,206.0,212.0,76.4,"troughs_not_level:8, trough_not_a_swing_low:7, no_prior_neckline_break:3",ok
