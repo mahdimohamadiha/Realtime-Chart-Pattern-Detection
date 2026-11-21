@@ -1,0 +1,7 @@
+asset,cls_a,tf_a,id_a,img_a,cls_b,tf_b,id_b,img_b,overlap,type
+BRENTCMDUSD,v_top,15M,50,0050_BRENTCMDUSD_15M.png,v_bottom,15M,65,0065_BRENTCMDUSD_15M.png,0.55,different class / same timeframe
+BRENTCMDUSD,triple_bottom,1D,1,0032_BRENTCMDUSD_1D.png,triple_bottom,1H,13,0045_BRENTCMDUSD_1H.png,1.0,same class / different timeframe
+XAGUSD,inv_head_shoulders,1H,1,0089_XAGUSD_1H.png,head_shoulders,1H,1,0083_XAGUSD_1H.png,0.3684210526315789,different class / same timeframe
+XAGUSD,triple_top,4H,1,0083_XAGUSD_4H.png,double_top,4H,6,0294_XAGUSD_4H.png,1.0,different class / same timeframe
+XAGUSD,triple_bottom,15M,29,0082_XAGUSD_15M.png,double_bottom,15M,78,0279_XAGUSD_15M.png,1.0,different class / same timeframe
+XAUUSD,head_shoulders,15M,15,0107_XAUUSD_15M.png,inv_head_shoulders,15M,9,0113_XAUUSD_15M.png,0.3695652173913043,different class / same timeframe

@@ -1,0 +1,9 @@
+pattern,key,csv_files_processed,csv_files_with_error,images,csv_files_exported,confirmed,first_number,last_number,images_on_disk,csv_on_disk,check,folder,csv_folder
+V-Top,v_top,12,0,213,213,213,1,213,213,213,OK,markets/commodities/output/v_top_patterns,markets/commodities/output/v_top_patterns_csv
+V-Bottom,v_bottom,12,0,255,255,255,1,255,255,255,OK,markets/commodities/output/v_bottom_patterns,markets/commodities/output/v_bottom_patterns_csv
+Double Top,double_top,12,0,450,450,450,1,450,450,450,OK,markets/commodities/output/double_top_patterns,markets/commodities/output/double_top_patterns_csv
+Double Bottom,double_bottom,12,0,494,494,494,1,494,494,494,OK,markets/commodities/output/double_bottom_patterns,markets/commodities/output/double_bottom_patterns_csv
+Triple Top,triple_top,12,0,132,132,132,1,132,132,132,OK,markets/commodities/output/triple_top_patterns,markets/commodities/output/triple_top_patterns_csv
+Triple Bottom,triple_bottom,12,0,133,133,133,1,133,133,133,OK,markets/commodities/output/triple_bottom_patterns,markets/commodities/output/triple_bottom_patterns_csv
+Head and Shoulders,head_and_shoulders,12,0,148,148,148,1,148,148,148,OK,markets/commodities/output/head_shoulders_patterns,markets/commodities/output/head_shoulders_patterns_csv
+Inverse Head and Shoulders,inverse_head_and_shoulders,12,0,150,150,150,1,150,150,150,OK,markets/commodities/output/inverse_head_shoulders_patterns,markets/commodities/output/inverse_head_shoulders_patterns_csv

@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_pairs,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+BRENTCMDUSD,15M,BRENTCMDUSD_15M.csv,200000,15.0,file name,0.2725,5-25,8839,8978,8837,63,2,61,61,61,61,1,61,62.2,"v_too_small:5344, lower_base_in_first_leg:1088, higher_extreme_after_peak:542",ok
+BRENTCMDUSD,1D,BRENTCMDUSD_1D.csv,2659,1440.0,file name,3.0221,5-25,115,133,116,3,1,2,2,2,2,62,63,57.3,"v_too_small:79, lower_base_in_first_leg:9, choppy_second_leg:8",ok
+BRENTCMDUSD,1H,BRENTCMDUSD_1H.csv,55638,60.0,file name,0.5475,5-25,2426,2464,2305,19,2,17,17,17,17,64,80,61.2,"v_too_small:1483, lower_base_in_first_leg:263, higher_extreme_after_peak:146",ok
+BRENTCMDUSD,4H,BRENTCMDUSD_4H.csv,15727,240.0,file name,1.0538,5-25,702,737,706,2,0,2,2,2,2,81,82,58.9,"v_too_small:453, lower_base_in_first_leg:84, higher_extreme_after_peak:50",ok
+XAGUSD,15M,XAGUSD_15M.csv,200000,15.0,file name,0.2146,5-25,8225,8713,8247,45,3,42,42,42,42,83,124,62.6,"v_too_small:5539, lower_base_in_first_leg:871, higher_extreme_in_first_leg:425",ok
+XAGUSD,1D,XAGUSD_1D.csv,3900,1440.0,file name,2.1299,5-25,150,163,148,1,0,1,1,1,1,125,125,63.1,"v_too_small:114, lower_base_in_first_leg:10, higher_extreme_in_first_leg:8",ok
+XAGUSD,1H,XAGUSD_1H.csv,74404,60.0,file name,0.4555,5-25,2972,3096,2786,11,0,11,11,11,11,126,136,62.8,"v_too_small:1910, lower_base_in_first_leg:239, higher_extreme_in_first_leg:173",ok
+XAGUSD,4H,XAGUSD_4H.csv,20031,240.0,file name,0.8938,5-25,781,815,771,2,0,2,2,2,2,137,138,59.7,"v_too_small:554, lower_base_in_first_leg:68, higher_extreme_after_peak:43",ok
+XAUUSD,15M,XAUUSD_15M.csv,200000,15.0,file name,0.1076,5-25,8291,8472,8009,46,1,45,45,45,45,139,183,61.9,"v_too_small:5060, lower_base_in_first_leg:891, higher_extreme_after_peak:532",ok
+XAUUSD,1D,XAUUSD_1D.csv,5172,1440.0,file name,1.251,5-25,224,237,230,3,0,3,3,3,3,184,186,62.5,"v_too_small:151, lower_base_in_first_leg:24, higher_extreme_in_first_leg:16",ok
+XAUUSD,1H,XAUUSD_1H.csv,100338,60.0,file name,0.2563,5-25,4016,4110,3754,17,0,17,17,17,17,187,203,61.2,"v_too_small:2505, lower_base_in_first_leg:343, higher_extreme_after_peak:252",ok
+XAUUSD,4H,XAUUSD_4H.csv,26630,240.0,file name,0.5077,5-25,1092,1110,1012,10,0,10,10,10,10,204,213,60.7,"v_too_small:667, lower_base_in_first_leg:96, higher_extreme_after_peak:88",ok

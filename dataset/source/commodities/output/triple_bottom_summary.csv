@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+BRENTCMDUSD,15M,BRENTCMDUSD_15M.csv,200000,15.0,file name,0.2725,16-60,8839,8978,2792,32,1,31,31,31,31,1.0,31.0,64.5,"middle_bottom_off_center:569, peak_too_shallow:487, lower_bottom_between_bottoms:424",ok
+BRENTCMDUSD,1D,BRENTCMDUSD_1D.csv,2659,1440.0,file name,3.0221,16-60,115,133,73,1,0,1,1,1,1,32.0,32.0,72.6,"peaks_not_level:30, lower_bottom_between_bottoms:14, choppy_legs:9",ok
+BRENTCMDUSD,1H,BRENTCMDUSD_1H.csv,55638,60.0,file name,0.5475,16-60,2426,2464,740,20,1,19,19,19,19,33.0,51.0,67.3,"choppy_legs:131, peaks_not_level:124, peak_too_shallow:109",ok
+BRENTCMDUSD,4H,BRENTCMDUSD_4H.csv,15727,240.0,file name,1.0538,16-60,702,737,239,2,0,2,2,2,2,52.0,53.0,63.6,"lower_bottom_between_bottoms:47, choppy_legs:41, peaks_not_level:35",ok
+XAGUSD,15M,XAGUSD_15M.csv,200000,15.0,file name,0.2146,16-60,8225,8713,3673,37,7,30,30,30,30,54.0,83.0,64.8,"peak_too_shallow:751, middle_bottom_off_center:695, choppy_legs:545",ok
+XAGUSD,1D,XAGUSD_1D.csv,3900,1440.0,file name,2.1299,16-60,150,163,50,0,0,0,0,0,0,,,,"lower_bottom_between_bottoms:12, peaks_not_level:12, middle_bottom_off_center:9",ok
+XAGUSD,1H,XAGUSD_1H.csv,74404,60.0,file name,0.4555,16-60,2972,3096,1009,8,1,7,7,7,7,84.0,90.0,64.1,"peak_too_shallow:219, middle_bottom_off_center:165, choppy_legs:152",ok
+XAGUSD,4H,XAGUSD_4H.csv,20031,240.0,file name,0.8938,16-60,781,815,286,3,0,3,3,3,3,91.0,93.0,67.2,"peak_too_shallow:63, choppy_legs:51, lower_bottom_between_bottoms:44",ok
+XAUUSD,15M,XAUUSD_15M.csv,200000,15.0,file name,0.1076,16-60,8291,8472,2726,24,2,22,22,22,22,94.0,115.0,67.6,"peak_too_shallow:600, middle_bottom_off_center:471, lower_bottom_between_bottoms:367",ok
+XAUUSD,1D,XAUUSD_1D.csv,5172,1440.0,file name,1.251,16-60,224,237,82,1,0,1,1,1,1,116.0,116.0,66.2,"peak_too_shallow:19, middle_bottom_off_center:18, peaks_not_level:15",ok
+XAUUSD,1H,XAUUSD_1H.csv,100338,60.0,file name,0.2563,16-60,4016,4110,1076,16,0,16,16,16,16,117.0,132.0,61.7,"peak_too_shallow:207, middle_bottom_off_center:165, peaks_not_level:162",ok
+XAUUSD,4H,XAUUSD_4H.csv,26630,240.0,file name,0.5077,16-60,1092,1110,300,1,0,1,1,1,1,133.0,133.0,57.1,"peak_too_shallow:76, lower_bottom_between_bottoms:59, peaks_not_level:58",ok

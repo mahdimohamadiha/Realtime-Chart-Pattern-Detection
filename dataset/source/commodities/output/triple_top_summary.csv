@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+BRENTCMDUSD,15M,BRENTCMDUSD_15M.csv,200000,15.0,file name,0.2725,16-60,8839,8978,2647,31,1,30,30,30,30,1,30,63.2,"middle_top_off_center:498, valley_too_shallow:472, choppy_legs:439",ok
+BRENTCMDUSD,1D,BRENTCMDUSD_1D.csv,2659,1440.0,file name,3.0221,16-60,115,133,42,1,0,1,1,1,1,31,31,56.4,"valleys_not_level:13, higher_top_between_tops:7, choppy_legs:5",ok
+BRENTCMDUSD,1H,BRENTCMDUSD_1H.csv,55638,60.0,file name,0.5475,16-60,2426,2464,679,10,0,10,10,10,10,32,41,67.0,"choppy_legs:129, valleys_not_level:119, valley_too_shallow:111",ok
+BRENTCMDUSD,4H,BRENTCMDUSD_4H.csv,15727,240.0,file name,1.0538,16-60,702,737,233,8,3,5,5,5,5,42,46,63.3,"higher_top_between_tops:41, valley_too_shallow:41, choppy_legs:37",ok
+XAGUSD,15M,XAGUSD_15M.csv,200000,15.0,file name,0.2146,16-60,8225,8713,2833,31,2,29,29,29,29,47,75,61.9,"valley_too_shallow:575, middle_top_off_center:569, choppy_legs:463",ok
+XAGUSD,1D,XAGUSD_1D.csv,3900,1440.0,file name,2.1299,16-60,150,163,36,1,0,1,1,1,1,76,76,71.5,"valley_too_shallow:8, valleys_not_level:8, choppy_legs:5",ok
+XAGUSD,1H,XAGUSD_1H.csv,74404,60.0,file name,0.4555,16-60,2972,3096,860,7,1,6,6,6,6,77,82,65.6,"valley_too_shallow:177, choppy_legs:144, middle_top_off_center:140",ok
+XAGUSD,4H,XAGUSD_4H.csv,20031,240.0,file name,0.8938,16-60,781,815,240,4,0,4,4,4,4,83,86,62.4,"valley_too_shallow:48, choppy_legs:41, middle_top_off_center:39",ok
+XAUUSD,15M,XAUUSD_15M.csv,200000,15.0,file name,0.1076,16-60,8291,8472,2461,26,3,23,23,23,23,87,109,63.1,"valley_too_shallow:480, middle_top_off_center:465, choppy_legs:357",ok
+XAUUSD,1D,XAUUSD_1D.csv,5172,1440.0,file name,1.251,16-60,224,237,58,1,0,1,1,1,1,110,110,58.5,"middle_top_off_center:11, valley_too_shallow:11, choppy_legs:8",ok
+XAUUSD,1H,XAUUSD_1H.csv,100338,60.0,file name,0.2563,16-60,4016,4110,1014,16,0,16,16,16,16,111,126,65.8,"valley_too_shallow:227, middle_top_off_center:151, choppy_legs:146",ok
+XAUUSD,4H,XAUUSD_4H.csv,26630,240.0,file name,0.5077,16-60,1092,1110,241,6,0,6,6,6,6,127,132,63.0,"valley_too_shallow:62, valleys_not_level:42, choppy_legs:32",ok

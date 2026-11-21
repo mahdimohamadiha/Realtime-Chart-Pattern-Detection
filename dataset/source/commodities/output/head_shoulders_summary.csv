@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_triples,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+BRENTCMDUSD,15M,BRENTCMDUSD_15M.csv,200000,15.0,file name,0.2725,10-40,8839,8978,363,40,4,36,36,36,36,1.0,36.0,70.4,"trough_not_a_swing_low:96, no_prior_neckline_break:51, choppy_flanks:41",ok
+BRENTCMDUSD,1D,BRENTCMDUSD_1D.csv,2659,1440.0,file name,3.0221,10-40,115,133,9,2,0,2,2,2,2,37.0,38.0,72.0,"no_prior_neckline_break:2, no_prior_uptrend:2, trough_not_a_swing_low:2",ok
+BRENTCMDUSD,1H,BRENTCMDUSD_1H.csv,55638,60.0,file name,0.5475,10-40,2426,2464,65,7,0,7,7,7,7,39.0,45.0,76.5,"trough_not_a_swing_low:26, breakouts_too_far_apart:9, shoulder_too_close_to_neckline:8",ok
+BRENTCMDUSD,4H,BRENTCMDUSD_4H.csv,15727,240.0,file name,1.0538,10-40,702,737,23,3,0,3,3,3,3,46.0,48.0,70.8,"trough_not_a_swing_low:9, breakouts_too_far_apart:4, troughs_not_level:3",ok
+XAGUSD,15M,XAGUSD_15M.csv,200000,15.0,file name,0.2146,10-40,8225,8713,254,36,2,34,34,34,34,49.0,82.0,71.8,"trough_not_a_swing_low:75, shoulder_too_close_to_neckline:30, no_neckline_breakdown:26",ok
+XAGUSD,1D,XAGUSD_1D.csv,3900,1440.0,file name,2.1299,10-40,150,163,5,0,0,0,0,0,0,,,,"no_neckline_breakdown:2, choppy_flanks:1, no_prior_neckline_break:1",ok
+XAGUSD,1H,XAGUSD_1H.csv,74404,60.0,file name,0.4555,10-40,2972,3096,67,6,0,6,6,6,6,83.0,88.0,73.0,"shoulder_too_close_to_neckline:13, trough_not_a_swing_low:12, choppy_flanks:9",ok
+XAGUSD,4H,XAGUSD_4H.csv,20031,240.0,file name,0.8938,10-40,781,815,25,5,1,4,4,4,4,89.0,92.0,78.8,"trough_not_a_swing_low:9, breakouts_too_far_apart:5, no_neckline_breakdown:2",ok
+XAUUSD,15M,XAUUSD_15M.csv,200000,15.0,file name,0.1076,10-40,8291,8472,297,37,3,34,34,34,34,93.0,126.0,73.4,"trough_not_a_swing_low:73, shoulder_too_close_to_neckline:47, no_prior_neckline_break:42",ok
+XAUUSD,1D,XAUUSD_1D.csv,5172,1440.0,file name,1.251,10-40,224,237,9,2,0,2,2,2,2,127.0,128.0,69.2,"no_neckline_breakdown:2, no_prior_neckline_break:2, breakouts_too_far_apart:1",ok
+XAUUSD,1H,XAUUSD_1H.csv,100338,60.0,file name,0.2563,10-40,4016,4110,128,17,1,16,16,16,16,129.0,144.0,68.6,"trough_not_a_swing_low:38, choppy_flanks:14, no_neckline_breakdown:14",ok
+XAUUSD,4H,XAUUSD_4H.csv,26630,240.0,file name,0.5077,10-40,1092,1110,25,4,0,4,4,4,4,145.0,148.0,65.4,"trough_not_a_swing_low:7, troughs_not_level:4, choppy_flanks:3",ok

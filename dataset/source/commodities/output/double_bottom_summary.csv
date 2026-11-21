@@ -1,0 +1,13 @@
+asset,timeframe,file,rows,timeframe_minutes,tf_source,atr_median_pct,pattern_width_used,swing_highs,swing_lows,candidate_pairs,passed_validation,duplicates_removed,patterns_extracted,confirmed,images_saved,csv_saved,first_number,last_number,mean_score,top_rejections,status
+BRENTCMDUSD,15M,BRENTCMDUSD_15M.csv,200000,15.0,file name,0.2725,10-40,8839,8978,3974,138,2,136,136,136,136,1.0,136.0,68.6,"peak_off_center:1085, choppy_legs:674, no_prior_neckline_break:659",ok
+BRENTCMDUSD,1D,BRENTCMDUSD_1D.csv,2659,1440.0,file name,3.0221,10-40,115,133,66,2,0,2,2,2,2,137.0,138.0,65.2,"peak_off_center:17, choppy_legs:15, no_prior_neckline_break:12",ok
+BRENTCMDUSD,1H,BRENTCMDUSD_1H.csv,55638,60.0,file name,0.5475,10-40,2426,2464,1092,56,5,51,51,51,51,139.0,189.0,70.0,"peak_off_center:313, choppy_legs:182, no_prior_neckline_break:167",ok
+BRENTCMDUSD,4H,BRENTCMDUSD_4H.csv,15727,240.0,file name,1.0538,10-40,702,737,341,12,0,12,12,12,12,190.0,201.0,67.8,"peak_off_center:75, no_prior_neckline_break:65, choppy_legs:55",ok
+XAGUSD,15M,XAGUSD_15M.csv,200000,15.0,file name,0.2146,10-40,8225,8713,4615,83,4,79,79,79,79,202.0,280.0,68.1,"peak_off_center:1308, no_prior_neckline_break:746, choppy_legs:729",ok
+XAGUSD,1D,XAGUSD_1D.csv,3900,1440.0,file name,2.1299,10-40,150,163,75,0,0,0,0,0,0,,,,"peak_off_center:21, choppy_legs:16, lower_low_between_bottoms:11",ok
+XAGUSD,1H,XAGUSD_1H.csv,74404,60.0,file name,0.4555,10-40,2972,3096,1465,32,0,32,32,32,32,281.0,312.0,68.0,"peak_off_center:429, choppy_legs:237, no_prior_neckline_break:198",ok
+XAGUSD,4H,XAGUSD_4H.csv,20031,240.0,file name,0.8938,10-40,781,815,392,9,0,9,9,9,9,313.0,321.0,69.6,"peak_off_center:95, choppy_legs:69, no_prior_neckline_break:59",ok
+XAUUSD,15M,XAUUSD_15M.csv,200000,15.0,file name,0.1076,10-40,8291,8472,3945,107,5,102,102,102,102,322.0,423.0,67.1,"peak_off_center:1068, no_prior_neckline_break:659, choppy_legs:551",ok
+XAUUSD,1D,XAUUSD_1D.csv,5172,1440.0,file name,1.251,10-40,224,237,117,6,1,5,5,5,5,424.0,428.0,77.3,"peak_off_center:23, choppy_legs:20, no_prior_neckline_break:20",ok
+XAUUSD,1H,XAUUSD_1H.csv,100338,60.0,file name,0.2563,10-40,4016,4110,1743,52,0,52,52,52,52,429.0,480.0,67.0,"peak_off_center:500, no_prior_neckline_break:270, choppy_legs:254",ok
+XAUUSD,4H,XAUUSD_4H.csv,26630,240.0,file name,0.5077,10-40,1092,1110,453,15,1,14,14,14,14,481.0,494.0,68.9,"peak_off_center:95, no_prior_neckline_break:87, choppy_legs:61",ok
