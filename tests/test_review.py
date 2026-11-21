@@ -104,3 +104,9 @@ def test_kappa_and_agreement_gold(pool):
 
 def test_scan_empty(tmp_path):
     assert scan_folder(tmp_path / "nope").empty
+
+
+def test_judged_by_both(pool):
+    from rtcpd.review import judged_by_both
+    a = pool.iloc[[0, 1, 2]][["class_id", "file_name"]]; b = pool.iloc[[1, 2, 3]][["class_id", "file_name"]]
+    assert set(judged_by_both(pool, a, b).file_name) == set(pool.iloc[[1, 2]].file_name)

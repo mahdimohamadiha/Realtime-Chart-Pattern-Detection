@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pattern review</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1b1f24}
+ header{background:#1b1f24;color:#fff;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+ header select,header input{font-size:14px;padding:3px 6px}
+ main{max-width:760px;margin:16px auto;padding:0 12px;text-align:center}
+ #img{width:560px;max-width:100%;image-rendering:auto;background:#fff;border:1px solid #ccd}
+ #cls{font-size:22px;font-weight:600;margin:10px 0}
+ .btns button{font-size:20px;padding:12px 36px;margin:6px;border:0;border-radius:8px;cursor:pointer;color:#fff}
+ #acc{background:#1a7f37}#rej{background:#b42318}#back,#exp{background:#57606a;font-size:15px;padding:8px 18px}
+ #bar{height:8px;background:#d0d7de;border-radius:4px;margin:8px 0}#bar div{height:8px;background:#1a7f37;border-radius:4px}
+ .hint{color:#57606a;font-size:13px}
+</style></head><body>
+<header>
+ <b>Pattern review</b>
+ <label>Your name <input id="who" size="14"></label>
+ <label>Set <select id="set"></select></label>
+ <span id="prog"></span>
+</header>
+<main>
+ <div id="bar"><div id="fill" style="width:0"></div></div>
+ <div id="cls"></div>
+ <img id="img" alt="candlestick chart">
+ <div class="btns"><button id="rej">Reject (R / ←)</button><button id="acc">Accept (A / →)</button></div>
+ <div class="btns"><button id="back">Back (B)</button><button id="exp">Export decisions (CSV)</button></div>
+ <p class="hint">Accept only if you would name this pattern as the class shown, at first sight, without drawing lines. In doubt: reject.
+ Decisions are saved in this browser automatically; export the CSV when you finish (or any time) and send it back.</p>
+</main>
+<script src="items.js"></script>
+<script>
+ // items.js defines: const REVIEWER = "reviewer_1"; const SETS = { pilot:[{id,cls,img}], main:[...] };
+ const $ = id => document.getElementById(id);
+ const sets = Object.keys(SETS);
+ sets.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s + " (" + SETS[s].length + ")"; $("set").appendChild(o); });
+ const K = s => "review:" + REVIEWER + ":" + s;
+ let cur = sets[0], dec = {}, pos = 0;
+ function load(s){ cur = s; try { dec = JSON.parse(localStorage.getItem(K(s)) || "{}"); } catch(e){ dec = {}; }
+   pos = SETS[s].findIndex(it => !(it.id in dec)); if (pos < 0) pos = SETS[s].length - 1; show(); }
+ function save(){ try { localStorage.setItem(K(cur), JSON.stringify(dec)); } catch(e){} }
+ function show(){ const L = SETS[cur], it = L[pos], n = Object.keys(dec).length;
+   $("cls").textContent = "Filed as: " + it.cls; $("img").src = it.img;
+   $("prog").textContent = (pos+1) + " / " + L.length + "   decided: " + n + (it.id in dec ? "   (current: " + dec[it.id] + ")" : "");
+   $("fill").style.width = (100*n/L.length) + "%"; }
+ function decide(v){ const L = SETS[cur]; dec[L[pos].id] = v; save(); if (pos < L.length-1) pos++; show(); }
+ function exportCsv(){ const rows = ["id,decision,reviewer_name,set"]; const name = ($("who").value||"").replace(/[,\n]/g," ");
+   SETS[cur].forEach(it => { if (it.id in dec) rows.push([it.id, dec[it.id], name, cur].join(",")); });
+   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")+"\n"], {type:"text/csv"}));
+   a.download = "decisions_" + REVIEWER + "_" + cur + ".csv"; a.click(); }
+ $("acc").onclick = () => decide("accept"); $("rej").onclick = () => decide("reject");
+ $("back").onclick = () => { if (pos > 0) { pos--; show(); } }; $("exp").onclick = exportCsv;
+ $("set").onchange = e => load(e.target.value);
+ $("who").value = localStorage.getItem("review:name") || ""; $("who").onchange = e => localStorage.setItem("review:name", e.target.value);
+ document.onkeydown = e => { if (e.target.tagName === "INPUT") return; const k = e.key.toLowerCase();
+   if (k === "a" || k === "arrowright") decide("accept"); else if (k === "r" || k === "arrowleft") decide("reject");
+   else if (k === "b" && pos > 0) { pos--; show(); } };
+ load(cur);
+</script></body></html>

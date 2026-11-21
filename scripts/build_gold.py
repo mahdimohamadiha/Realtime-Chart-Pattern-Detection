@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from rtcpd.constants import CLASSES  # noqa: E402
-from rtcpd.review import agreement, build_gold, check_folder  # noqa: E402
+from rtcpd.review import agreement, build_gold, check_folder, judged_by_both  # noqa: E402
 
 D = ROOT / "dataset"
 
@@ -56,7 +56,9 @@ def main():
     out["split"] = "test"
     out.to_csv(ROOT / "labels" / "gold_test.csv", index=False)
 
-    ag = agreement(r1, r2, pool)
+    logs = [D / "manifests" / "reviews" / f"reviewer_{i}_decisions.csv" for i in (1, 2)]
+    apool = judged_by_both(pool, *[pd.read_csv(p) for p in logs]) if all(p.exists() for p in logs) else pool
+    ag = agreement(r1, r2, apool)
     lines = ["# Gold test set report", "",
              f"Gold patterns: {len(gold)} ({(gold['decision'] == 'both_reviewers').sum()} accepted by both reviewers, "
              f"{(gold['decision'] == 'adjudicator').sum()} by the adjudicator).", "",

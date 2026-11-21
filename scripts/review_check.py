@@ -15,7 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from rtcpd.review import agreement, check_folder, disagreements  # noqa: E402
+from rtcpd.review import agreement, check_folder, disagreements, judged_by_both  # noqa: E402
 
 D = ROOT / "dataset"
 
@@ -46,6 +46,10 @@ def main():
         bad |= bool(r.errors)
 
     r1, r2 = reps["reviewer_1"].items, reps["reviewer_2"].items
+    logs = [D / "manifests" / "reviews" / f"reviewer_{i}_decisions.csv" for i in (1, 2)]
+    if all(p.exists() for p in logs):          # decision logs exist: compare only on the items both reviewers judged
+        pool = judged_by_both(pool, *[pd.read_csv(p) for p in logs])
+        print(f"decision logs found: agreement is computed on the {len(pool)} items judged by both reviewers")
     if len(r1) and len(r2):
         ag = agreement(r1, r2, pool)
         print("\nreviewer agreement over the eligible pool:")

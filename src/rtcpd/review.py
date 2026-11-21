@@ -195,3 +195,9 @@ def build_gold(r1: pd.DataFrame, r2: pd.DataFrame, adj: pd.DataFrame, pool: pd.D
     g = pool[[x in sel for x in zip(pool["class_id"].astype(int), pool["file_name"])]].copy()
     g["decision"] = ["both_reviewers" if x in both else "adjudicator" for x in zip(g["class_id"].astype(int), g["file_name"])]
     return g.sort_values(["market", "asset", "tf", "start_ts"]).reset_index(drop=True)
+
+
+def judged_by_both(pool: pd.DataFrame, log1: pd.DataFrame, log2: pd.DataFrame) -> pd.DataFrame:
+    """Pool restricted to the items that both reviewers have a decision for (from their decision logs)."""
+    k = set(zip(log1["class_id"].astype(int), log1["file_name"])) & set(zip(log2["class_id"].astype(int), log2["file_name"]))
+    return pool[[x in k for x in zip(pool["class_id"].astype(int), pool["file_name"])]].reset_index(drop=True)

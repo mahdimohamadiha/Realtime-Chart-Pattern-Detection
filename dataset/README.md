@@ -38,13 +38,19 @@ the numbers of the paper stay reproducible; for the new test set they only serve
 Everyone works on the **test pool** (`manifests/test_pool.csv`; open the original images under `source/<market>/output/...`, the
 `image` column gives the path). Reviewers must not see detector scores or any model output.
 
-1. **reviewer_1 and reviewer_2, independently:** copy every candidate that is a clean instance of its class (according to the agreed
-   written criteria) - image **and** CSV - into `test/reviewer_k/images/<class_dir>/` and `test/reviewer_k/csv/<class_dir>/`,
-   keeping the file names and the class folder. Do not edit files. A candidate that is not copied counts as rejected, so go through
-   the whole pool (or an agreed random subset: then only count agreement on that subset).
+0. **Blinded packages** (anonymous ids, random order, no score, no hint of the old selection - do not give the reviewers this repository):
+   `python scripts/make_review_batches.py --out review_package --seed 42` writes `review_package/reviewer_{1,2}/` with `review.html`
+   (click viewer: Accept / Reject, keyboard A/R/B, progress saved in the browser, "Export decisions (CSV)"), a pilot of 100 shared random
+   candidates and the main set (4,188 candidates, a different random order for each reviewer). The id -> pattern key is
+   `manifests/reviews/key_seed42.csv`. `--limit N` uses a random subset of N instead of the whole pool.
+1. **reviewer_1 and reviewer_2, independently:** do the pilot first, send the exported CSV; compute kappa (step 2); fix the guideline if needed;
+   then the main set. Then `python scripts/apply_decisions.py --reviewer reviewer_k decisions_*.csv` copies the accepted items (image + csv,
+   original names) into `test/reviewer_k/{images,csv}/<class_dir>/` and writes **every** decision (accept and reject) to
+   `manifests/reviews/reviewer_k_decisions.csv`. (Copying files by hand into `test/reviewer_k/` also works; then agreement counts everything not copied as rejected.)
 2. `python scripts/review_check.py --write-disagreements` validates the folders (see below), prints Cohen's kappa overall and per class
-   and writes `manifests/disagreements.csv` = items accepted by exactly one reviewer.
-3. **adjudicator:** looks only at `disagreements.csv` and copies the ones he accepts into `test/adjudicator/` (same layout).
+   (on the items both reviewers judged, if the decision logs exist) and writes `manifests/disagreements.csv` = items accepted by exactly one reviewer.
+3. **adjudicator:** `python scripts/make_review_batches.py --adjudicate --out review_package` builds a package from `disagreements.csv`
+   (the adjudicator does not see who accepted what); his exported CSV goes through `apply_decisions.py --reviewer adjudicator`.
 4. `python scripts/build_gold.py` builds `test/gold/` (copies), `labels/gold_test.csv` and `reports/gold_report.md`:
    gold = accepted by both reviewers + accepted by the adjudicator among the disagreements.
 
