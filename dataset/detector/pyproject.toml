@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pattern-detection"
+version = "2.1.0"
+description = "Volatility-normalised detection of chart patterns (V-Top, V-Bottom, Double Top, Double Bottom, Triple Top, Triple Bottom, Head & Shoulders, Inverse H&S) in OHLC data, with candlestick image export."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "pillow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+notebook = ["marimo"]
+
+[project.scripts]
+pattern-detection = "pattern_detection.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -6,8 +6,9 @@ and the end of each pattern, aiming at accurate localization and low latency for
 
 The labels come from two classification datasets (hand-selected patterns rendered as candle images):
 `Financial-Chart-Pattern-Dataset-Generation-Extended` (Forex, 300/class) and
-`Chart-Pattern-Dataset-Generation-Multi-Marke` (crypto, stocks, commodities, indices; 90/class). Here they are merged and
-located back on the raw series of their (asset, timeframe). The accompanying paper is in [`paper/`](paper/)
+`Chart-Pattern-Dataset-Generation-Multi-Market` (crypto, stocks, commodities, indices; 90/class). Here they are merged and
+located back on the raw series of their (asset, timeframe). **All dataset files of both repositories now live in
+[`dataset/`](dataset/README.md)** (this is the single repository for the whole project). The accompanying paper is in [`paper/`](paper/)
 (ICSPIS 2026 template). Submitted version (edited in Word): `paper/final/ICSPIS_paper.docx` / `.pdf`;
 `paper/ICSPIS_paper.*` is the script-generated draft.
 
@@ -17,6 +18,8 @@ located back on the raw series of their (asset, timeframe). The accompanying pap
 - [x] Image baseline: candlestick rendering + pretrained YOLOv8s evaluated with the same protocol
 - [x] Training on Kaggle GPUs (REST client, resumable runs), 9-configuration sweep (val only)
 - [x] Test split evaluated once with frozen models; error analysis; paper
+- [x] Dataset repositories merged into `dataset/` (images, CSVs, all detector hits, detector code); train/val kept, new test folders prepared
+- [ ] New test set: two independent reviewers + adjudicator fill `dataset/test/` (`scripts/review_check.py`, `scripts/build_gold.py`), then re-evaluate
 - [ ] Streaming inference module, expert audit of detections, class-balanced split (future work, see `docs/ROADMAP.md`)
 
 ## Results (time-IoU AP, sliding windows of 128 bars, stride 16)
@@ -78,6 +81,15 @@ Details: [`reports/split_report.md`](reports/split_report.md).
 - Labels are clean hand-selected patterns only; many valid patterns in the raw series are unlabeled, so AP understates precision.
 - The split follows time and is not class-balanced (35 to 63 test patterns per class; crypto 15 and stocks 14 test patterns).
 - The labels follow one rule-based convention; patterns are confirmed ones (available after their neckline break).
+
+## New test set (in preparation)
+The test split of the paper (374 patterns) is replaced by a reviewer-built gold set: `dataset/test/{reviewer_1,reviewer_2,adjudicator}`
+are empty and are filled by two independent reviewers and an adjudicator from the pool `dataset/manifests/test_pool.csv`
+(candidates in the chronological test segment, 128-bar embargo after the cut, no time overlap with train/val).
+`python scripts/review_check.py` validates the folders and reports Cohen's kappa; `python scripts/build_gold.py` writes
+`dataset/test/gold/` and `labels/gold_test.csv`. Procedure and checks: [`dataset/README.md`](dataset/README.md).
+Train/val are unchanged, so the validation results stay valid; test numbers of the paper refer to the old test split
+(`dataset/manifests/legacy_test.csv`).
 
 ## License
 MIT for the code. Check the licence of the price data separately.

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite it using the metadata below (use the version DOI of the release you used)."
+title: "Chart Pattern Detection and the Financial Chart Pattern Image Dataset (8 classes)"
+abstract: "Volatility-normalised detection of eight classic chart patterns (V-Top, V-Bottom, Double Top, Double Bottom, Triple Top, Triple Bottom, Head and Shoulders, Inverse Head and Shoulders) in Forex OHLC time series, and the resulting dataset of 2,400 candlestick chart images (224x224 px, 300 per class) with a leakage-free train/val/test split."
+authors:
+  - family-names: "Mohammadiha"
+    given-names: "Mahdi"
+version: "2.0.0"
+date-released: "2026-10-15"
+license: MIT
+keywords:
+  - chart patterns
+  - candlestick charts
+  - technical analysis
+  - image dataset
+  - Forex
+  - pattern detection
