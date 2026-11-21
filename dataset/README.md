@@ -67,3 +67,6 @@ pytest tests/test_review.py tests/test_dataset_folders.py
 The detector has its own tests: `cd dataset/detector && PYTHONPATH=src pytest` (needs scipy, matplotlib, pillow;
 `python scripts/verify_detector.py` checks the SHA-256 record).
 Raw price series are not in git (see the main README).
+
+## Review guidelines
+The written criteria for accepting a candidate are in [`REVIEW_GUIDELINES.md`](REVIEW_GUIDELINES.md); commit them before the pool is opened.
