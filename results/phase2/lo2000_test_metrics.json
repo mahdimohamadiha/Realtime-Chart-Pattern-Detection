@@ -1,0 +1,36 @@
+{
+  "AP50": 0.009556446662680627,
+  "AP75": 0.005187781678706942,
+  "mAP": 0.005308838228159462,
+  "ap_per_class": {
+    "v_top": 0.028202375191240664,
+    "v_bottom": 0.030713426840275938,
+    "double_top": 0.002341677754071521,
+    "double_bottom": 0.0005379026028495266,
+    "triple_top": 0.0,
+    "triple_bottom": 0.0,
+    "head_shoulders": 0.0024393943332847254,
+    "inverse_head_shoulders": 0.01221679657972264
+  },
+  "n_gt": [
+    46,
+    63,
+    44,
+    51,
+    54,
+    39,
+    35,
+    42
+  ],
+  "n_det": 20499,
+  "center_err_bars": 2.0,
+  "width_ratio": 1.0631648936170213,
+  "eval_seconds": 62.92,
+  "AP50_bootstrap": {
+    "point": 0.009556446662680627,
+    "ci_low": 0.007464682906869194,
+    "ci_high": 0.014972990985150621
+  },
+  "split": "test",
+  "method": "Lo et al. (2000) Nadaraya-Watson kernel smoothing"
+}
