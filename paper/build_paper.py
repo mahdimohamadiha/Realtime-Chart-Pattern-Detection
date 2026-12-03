@@ -5,9 +5,8 @@
 
 The template package is edited at XML level (python-docx cannot open Strict OOXML): title, author blocks, abstract,
 keywords and body are replaced; headers, footers, section/column settings and all styles stay untouched.
-Numbers in the text are taken from results/*.json at build time, so they cannot drift from the evidence.
+Numbers in the text are taken from results/*.json and labels/*.csv at build time, so they cannot drift from the evidence.
 """
-import copy
 import json
 import re
 import zipfile
@@ -168,7 +167,7 @@ def table(widths, header, rows, bold_last=False, first_left=True, keep_last=Fals
     row(header, head=True)
     for k, r_ in enumerate(rows):
         last = k == len(rows) - 1
-        row(r_, bold=bold_last and last, keep=(not last) or keep_last)   # caption, table and note stay together
+        row(r_, bold=bold_last and last, keep=(not last) or keep_last)
     return tbl
 
 
@@ -211,8 +210,8 @@ def author_block(name, star, email, orcid, trailing_break=False):
     p = E("w:p")
     pr = etree.SubElement(p, W + "pPr")
     etree.SubElement(pr, W + "pStyle").set(W + "val", "Author")
-    etree.SubElement(pr, W + "keepLines")      # never split a block; the section balances one block per column
-    sp = etree.SubElement(pr, W + "spacing"); sp.set(W + "before", "0pt"); sp.set(W + "after", "0pt")   # identical, no auto spacing: columns start level
+    etree.SubElement(pr, W + "keepLines")
+    sp = etree.SubElement(pr, W + "spacing"); sp.set(W + "before", "0pt"); sp.set(W + "after", "0pt")
     def line(markup, first=False, br=True):
         r = E("w:r")
         rp = etree.SubElement(r, W + "rPr"); etree.SubElement(rp, W + "sz").set(W + "val", "18"); etree.SubElement(rp, W + "szCs").set(W + "val", "18")
@@ -221,7 +220,6 @@ def author_block(name, star, email, orcid, trailing_break=False):
         t = etree.SubElement(r, W + "t"); t.text = markup; t.set(XML_SPACE, "preserve")
         return r
     p.append(line(name + ("*" if star else ""), br=False))
-    # affiliation lines (department in italics as in the template)
     r = line("Department of Computer Engineering"); r.find(W + "rPr").insert(0, etree.Element(W + "i")); p.append(r)
     p.append(line("Imam Khomeini International University"))
     p.append(line("Qazvin, Iran"))
@@ -231,11 +229,11 @@ def author_block(name, star, email, orcid, trailing_break=False):
 
 
 # ----------------------------------------------------------------------------------------------- content
-TITLE = "Detecting Classic Chart Patterns on Raw Financial Time Series: A Multi-Market Benchmark"
+TITLE = "Detecting Classic Chart Patterns on Raw Financial Time Series: A Benchmark Study"
 AUTHORS = [
-    ("Mahdi Mohammadiha", True, "mahdi.mohammadiha@edu.ikiu.ac.ir", "0009-0004-8248-3057"),
+    ("Mahdi Mohammadiha", False, "mahdi.mohammadiha@edu.ikiu.ac.ir", "0009-0004-8248-3057"),
+    ("Mahdi Bahaghighat", True, "bahaghighat@eng.ikiu.ac.ir", "0000-0002-1813-8417"),
     ("Alireza Asl Nemati", False, "alireza.aslnemati@edu.ikiu.ac.ir", "0009-0008-2460-2782"),
-    ("Mahdi Bahaghighat", False, "bahaghighat@eng.ikiu.ac.ir", "0000-0002-1813-8417"),
 ]
 tb, ta, ty = R["test_base"], R["test_aug"], R["test_yolo"]
 vb, va, vy = R["val_base"], R["val_aug"], R["val_yolo"]
@@ -244,18 +242,19 @@ lat1, laty = R["spd1d"]["latency_ms_median_batch1"], R["spdy"]["total_ms_median"
 ratio = round(laty / lat1 / 5) * 5          # "about 40 times"
 
 ABSTRACT = (
-    "Classic chart patterns such as double tops and head and shoulders are widely used in technical analysis, but existing "
-    "datasets provide them only as cropped images, which is not how a trading system sees the market. We cast pattern "
-    "recognition as object detection on raw price series: given a window of candles, a detector must output the class, the "
-    "start and the end of every pattern. We assemble a benchmark of 3,120 hand-selected pattern instances of eight classes, "
-    "located on 156 raw series from five markets (forex, cryptocurrencies, stocks, commodities and indices), with a "
-    "chronological split for every asset. Because only a small share of the real patterns is labeled, we propose an "
-    "evaluation protocol that ignores detections on unlabeled rule-based candidates and reports cluster-bootstrap confidence "
-    "intervals. We compare a lightweight one-dimensional CenterNet-style detector with 201 thousand parameters against a "
-    "pretrained YOLOv8s applied to rendered candlestick images. On the test split the one-dimensional detector reaches an "
-    f"average precision of {f3(tb['AP50'])} at a time intersection over union of 0.5, against {f3(ty['AP50'])} for YOLOv8s, "
-    f"with about {ratio} times lower latency. An error analysis shows that classification is accurate while precision is "
-    "limited by incomplete labels."
+    "Classic chart patterns such as double tops and head and shoulders are widely used in technical analysis, yet existing "
+    "datasets provide them only as pre-cropped images rather than localized spans on continuous price series. We cast "
+    "confirmed pattern recognition as one-dimensional (1D) object detection on raw OHLC bars: given a sliding window of "
+    "candles, a detector outputs the class, start bar and end bar of every pattern. We assemble a benchmark of 3,120 "
+    "hand-selected instances of eight mirror-pair classes located on 156 raw series spanning five markets (predominantly "
+    "forex at 76.9%, alongside cryptocurrencies, stocks, commodities and indices), with a chronological split per asset. "
+    "Because only 11.6% of rule-based candidates are labeled, we propose an incomplete-label evaluation protocol that "
+    "ignores detections overlapping unselected rule-based candidates and reports cluster-bootstrap confidence intervals. "
+    "Adapting a lightweight 1D CenterNet-style detector (201k parameters) and comparing it against a pretrained YOLOv8s "
+    "applied to rendered candlestick charts under the same sliding-window protocol, we observe comparable test accuracy "
+    f"(AP50 of {f3(tb['AP50'])} {ci(tb)} vs. {f3(ty['AP50'])} {ci(ty)}; mAP of {f3(tb['mAP'])} vs. {f3(ty['mAP'])}, with "
+    f"overlapping confidence intervals) alongside about {ratio} times lower single-window CPU latency. Error and threshold "
+    "sensitivity analyses show that classification is accurate while precision is limited primarily by incomplete labels."
 )
 KEYWORDS = "chart patterns, object detection, financial time series, benchmark, deep learning"
 
@@ -276,58 +275,69 @@ P("Classic chart patterns, such as double tops, triple bottoms and head and shou
   "trading rules [7] and to classify chart patterns formally [8]. Chart patterns remain a common visual tool on trading "
   "screens that update bar by bar.")
 P("Learning-based work on chart patterns has mostly treated the problem as image classification: candlesticks or windows of "
-  "a time series are converted to pictures and classified by convolutional networks [9]–[11]. This is convenient for "
-  "benchmarking, but it is not how a trading system sees the market. A deployed system receives a continuous stream of "
-  "prices and must decide whether a pattern is present, which pattern it is, and where it starts and ends. The task is "
-  "therefore object detection along the time axis, closely related to object detection in images [12]–[15] and to the "
-  "temporal localization of actions in video [16], [17].")
-P("In this paper we turn cropped-image datasets of eight classic patterns, prepared in earlier work, into a detection "
-  "benchmark on raw series. Every hand-selected pattern is located on the original price series, the data are split in time "
-  "instead of at random, and models are evaluated by sliding a window over the raw series, as a trading system would. Our "
+  "a time series are converted to pictures and classified by convolutional networks [9]–[11]. While convenient for "
+  "benchmarking, pre-cropped classification omits localization: an analytical or trading pipeline operates on a continuous "
+  "price stream and must decide whether a pattern is present, which pattern it is, and where it starts and ends. The task "
+  "is therefore temporal object detection along the time axis, closely related to object detection in images [12]–[15] and "
+  "to temporal action localization in sequences and video [16]–[19].")
+P("In this paper we turn cropped-image datasets of eight classic patterns, prepared in earlier work, into an offline "
+  "sliding-window detection benchmark on raw series. Every hand-selected, neckline-confirmed pattern is located on its "
+  "original price series, the data are split chronologically rather than at random, and models are evaluated by sliding a "
+  "window over each historical segment. Note that because labeled patterns are confirmed after neckline break and sliding "
+  "windows may contain post-pattern bars, this setup is an offline localization benchmark rather than a strictly causal "
+  "real-time trading system. Our primary novelty lies in the benchmark, incomplete-label evaluation protocol and empirical "
+  "comparison, rather than a new neural architecture (our 1D model adapts CenterNet [13] to one dimension). Our "
   "contributions are:")
-BUL("A multi-market benchmark of 3,120 pattern instances of eight classes on 156 raw series, with a chronological split "
-    "for every asset.")
+BUL("A benchmark of 3,120 pattern instances of eight classes on 156 raw series spanning five markets (dominated by forex "
+    "at 76.9%), with a shared chronological split for every asset.")
 BUL("An evaluation protocol for incomplete labels: average precision over sliding windows with time intersection over union "
-    "(IoU), ignored detections on unlabeled candidates, cluster-bootstrap confidence intervals and a test split used once.")
-BUL("A comparison of a light one-dimensional (1D) CenterNet-style detector with a pretrained YOLOv8s on rendered "
-    "candlesticks, including negative results and an error analysis showing that precision, not classification, limits "
-    "performance.")
+    "(IoU), ignored detections on unselected rule-based candidates, cluster-bootstrap confidence intervals and a test split "
+    "evaluated once.")
+BUL("An empirical comparison of a lightweight 1D CenterNet-style adaptation against a pretrained YOLOv8s on rendered "
+    "candlesticks and the underlying rule-based candidate generator, including negative augmentation results and a "
+    "confidence-threshold error analysis showing that precision, not classification, limits performance.")
 
 H1("Related Work")
-P("<i>Technical analysis and pattern recognition.</i> Chart patterns are described in the practitioner literature "
-  "[1]–[3], and empirical studies of technical trading rules reach mixed conclusions [4], [5]. Computational approaches "
-  "smooth the price series and identify patterns with rules or kernel regression [6]; later work builds trading rules on "
-  "pattern recognition [7] or formalizes the classification of chart patterns [8]. Rule-based detectors are fast and "
-  "transparent but encode one fixed definition, which is also how the labeled instances of our benchmark were produced "
-  "(Section III).")
-P("<i>Learning from chart images.</i> Convolutional networks have been applied to candlestick charts encoded as images [9], "
-  "to time series converted to images for trading [10] and to images of time series for classification and imputation [11]. "
-  "These works classify a given picture; they do not locate a pattern inside a longer series.")
-P("<i>Object detection.</i> Two-stage detectors such as Faster R-CNN [14] first propose regions, whereas one-stage "
-  "detectors predict boxes directly from dense feature maps. YOLO [12] and its successors, including YOLOv8 [18], are "
-  "widely deployed because of their speed; FCOS [15] removes anchors, and CenterNet [13] represents each object by its center "
-  "and regresses its size, with heat-map training based on the focal loss [19]. We adapt the center-based formulation to one "
-  "dimension. Temporal action localization in video predicts start and end times of segments in a feature sequence, for "
-  "example with multi-stage convolutional networks [16] or transformers such as ActionFormer [17]; this is the same output "
-  "that price series require. We are not aware of a public benchmark that provides pattern boxes on raw multi-market series "
-  "with a chronological split.")
+P("Chart patterns are described in the practitioner literature [1]–[3], and empirical studies of technical trading rules "
+  "reach mixed conclusions [4], [5]. Computational approaches smooth the price series and identify patterns with rules or "
+  "kernel regression [6]; later work builds trading rules on pattern recognition [7] or formalizes the classification of "
+  "chart patterns [8]. Rule-based detectors are fast and transparent but encode one fixed definition, which is also how the "
+  "labeled instances of our benchmark were produced (Section III).")
+P("Convolutional networks have been applied to candlestick charts encoded as images [9], to time series converted to images "
+  "for trading [10] and to images of time series for classification and imputation [11]. In our earlier work, hand-crafted "
+  "keypoint features and classical classifiers were compared on synthetically generated chart-pattern images [20], and the "
+  "type of a candlestick was predicted from engineered features with a hybrid Transformer–LSTM model [21]. These works "
+  "classify a given picture or bar; they do not locate a pattern inside a longer raw series.")
+P("Two-stage object detectors such as Faster R-CNN [14] first propose regions, whereas one-stage detectors predict boxes "
+  "directly from dense feature maps. YOLO [12] and its successors, including YOLOv8 [22], are widely deployed for speed; "
+  "FCOS [15] removes anchors, and CenterNet [13] represents each object by its center and regresses its size using focal "
+  "loss [23]. We adapt CenterNet's center-based formulation to one dimension. Temporal localization in untrimmed sequences "
+  "predicts segment start and end times using multi-stage CNNs [16], dilated temporal convolutional networks (TCNs) "
+  "[17], [18], or transformers such as ActionFormer [19]. Finally, object detection under missing or sparse annotations is "
+  "a well-studied problem in computer vision, where treating unlabeled positives as background harms precision [24]. We are "
+  "not aware of a public benchmark that provides chart-pattern boxes on raw price series with a chronological split and an "
+  "explicit incomplete-label protocol.")
 
 H1("Dataset and Protocol")
 H2("Data and Labels")
 P("The benchmark covers five markets: 19 forex pairs, 9 cryptocurrencies, 3 stocks, 3 commodities and 5 stock indices, each "
-  "available at 15-minute, 1-hour, 4-hour and daily resolution, which gives 156 series of open, high, low and close bars. "
-  "Eight pattern classes are considered: V-top, V-bottom, double top, double bottom, triple top, triple bottom, head and "
-  "shoulders, and inverse head and shoulders; the eight classes form four bearish and bullish mirror pairs.")
+  "available at 15-minute, 1-hour, 4-hour and daily resolution, yielding 156 OHLC series. Eight pattern classes are "
+  "included: V-top, V-bottom, double top, double bottom, triple top, triple bottom, head and shoulders, and inverse head "
+  "and shoulders. These eight classes were chosen because they represent the four canonical reversal families in technical "
+  "analysis [1]–[3] arranged as four bearish/bullish mirror pairs, enabling exact price-axis mirroring augmentation and "
+  "symmetric directional evaluation. The five markets were inherited from our prior cropped-image collections to span "
+  "distinct liquidity and session regimes (24/5 forex, 24/7 crypto, session-bound equities/indices and commodities), "
+  "although forex accounts for 76.9% of all labeled instances (2,400 of 3,120).")
 P("Candidates were produced by a volatility-normalized rule-based detector (swing points, geometry scaled by the average "
   "true range, neckline-break confirmation) and then selected by hand to obtain a fixed number of clean examples per class "
   "and market: 300 per class for forex and 40, 20, 23 and 7 per class for cryptocurrencies, commodities, indices and stocks. "
   "Each selected pattern is located on its raw series; its label is the first and last bar of the pattern and, for the image "
-  "baseline, its price range. In total 3,120 instances are labeled (Table I). The detector found 26,913 candidates, so only "
-  "11.6 percent of them are labeled: the raw series contain many valid but unlabeled patterns, which shapes the evaluation "
-  "protocol below. Pattern lengths range from 12 to 105 bars (median 33).")
+  "baseline, its price range. In total 3,120 instances are labeled (Table I). The detector found 26,913 candidates across "
+  "all series, so only 11.6% of them are labeled: the raw series contain many valid but unlabeled patterns, which shapes "
+  "the evaluation protocol below. Pattern lengths range from 12 to 105 bars (median 33).")
 RAW(("table_dataset",))
 H2("Chronological Split")
-P("For every asset we choose two cut times that are shared by all of its timeframes, at 70 and 85 percent of the time range "
+P("For every asset we choose two cut times shared by all of its timeframes, at 70 and 85 percent of the time range "
   "covered by every timeframe; earlier data belong to the training part. A pattern lies entirely in the training, "
   "validation or test segment, and the two patterns that cross a cut were dropped. This yields 2,318, 426 and 374 patterns "
   "(74, 14 and 12 percent; Table I). Windows used for training or evaluation never cross a segment boundary.")
@@ -336,113 +346,135 @@ P("A window of 128 bars slides over each series of a segment with a stride of 16
   "has 105 bars, every pattern lies completely inside at least one window. Detections of overlapping windows are merged by "
   "class-wise non-maximum suppression (NMS) on the time axis with an IoU threshold of 0.5, so patterns of different classes "
   "may overlap, as nested patterns do in practice. Average precision (AP) is computed per class with 101-point "
-  "interpolation (COCO convention [20]) at time IoU thresholds from 0.50 to 0.95, with IoU defined as in the PASCAL VOC "
-  "challenge [21], and averaged over the eight classes; we report AP50, AP75 and the mean over thresholds (mAP).")
-P("Because labels are incomplete, an unmatched detection that overlaps (IoU of at least 0.5, same class) a candidate of the "
-  "rule-based detector that was not selected is ignored instead of being counted as a false positive. Confidence intervals "
-  "come from a cluster bootstrap [22] over series (1,000 resamples), since patterns of one series are not independent. Models "
-  "are selected on the validation segment; the test segment was evaluated once with the frozen models.")
+  "interpolation (COCO convention [25]) at time IoU thresholds from 0.50 to 0.95, with IoU defined as in the PASCAL VOC "
+  "challenge [26], and averaged over the eight classes; we report AP50, AP75 and the mean over thresholds (mAP).")
+P("Because labels are incomplete, an unmatched detection that overlaps (IoU of at least 0.5, same class) an unselected "
+  "candidate of the rule-based detector is ignored rather than counted as a false positive, analogous to soft/ignored "
+  "negative handling under sparse annotations [24]. While this prevents penalizing valid unlabeled patterns, it introduces "
+  "a methodological caveat: it can favor models whose detections align with the rule-based generator, whereas the 11.6% "
+  "hand-selected subset emphasizes clean textbook formations. Confidence intervals come from a cluster bootstrap [27], [28] "
+  "over series (1,000 resamples), since patterns within one series are not independent. Models are selected on the "
+  "validation segment; the test segment was evaluated once with the frozen models.")
 
 H1("Methods")
 P("Fig. 1 gives an overview. The labeled series are split in time and cut into windows of 128 bars; each window is fed either "
-  "to a 1D detector that works on the bars themselves or to an image detector that works on a rendering of the same bars.")
+  "to a 1D detector operating directly on OHLC bars or to an image detector operating on a candlestick rendering of the same "
+  "bars.")
 RAW(("fig", "pipeline"))
 H2("One-Dimensional Detector")
-P("The input is a window of 128 bars with four channels (open, high, low, close), centered on the mean close of the window "
-  "and scaled by the mean bar range. The backbone is a convolutional stem followed by eight residual blocks [23] with dilated "
-  "convolutions [24] (kernel size 5, dilations 1, 2, 4, 8, 16, 1, 2 and 4), batch normalization, GELU activations and dropout, "
-  "with 64 channels and 201 thousand parameters. The receptive field is about 155 bars and the output keeps the full "
-  "resolution, so every bar receives a prediction. Following CenterNet [13], three heads predict a class heat-map (eight "
-  "channels), the logarithm of the pattern width and a sub-bar center offset. Targets are Gaussians around the pattern "
-  "centers; the heat-map is trained with the penalty-reduced focal loss [19] and width and offset with an L1 loss at the "
-  "centers (Fig. 2).")
+P("Our 1D baseline is a direct one-dimensional adaptation of CenterNet [13] rather than a novel backbone architecture. The "
+  "input is a window of 128 bars with four channels (open, high, low, close), centered on the mean close of the window "
+  "and scaled by the mean bar range. The backbone is a convolutional stem followed by eight residual blocks [29] with dilated "
+  "convolutions [30] (kernel size 5, dilations 1, 2, 4, 8, 16, 1, 2 and 4), batch normalization, GELU activations and "
+  "dropout, with 64 channels and 201 thousand parameters. The receptive field is about 155 bars and the output preserves full "
+  "temporal resolution, so every bar receives a prediction. Following CenterNet [13], three heads predict a class heat-map "
+  "(eight channels), the logarithm of the pattern width and a sub-bar center offset. Targets are Gaussians around pattern "
+  "centers; the heat-map is trained with penalty-reduced focal loss [23] and width and offset with L1 loss at the centers "
+  "(Fig. 2).")
 RAW(("fig", "arch"))
 P("Positions covered by a pattern cut by the window edge, or by an unselected candidate of a class, are excluded from the "
   "heat-map loss of that class, so unlabeled real patterns are not trained as background. Each epoch uses every training "
   "pattern in a window at a random position plus two background windows per positive. Mirroring the price axis turns "
-  "each class into its mirror class and is used as augmentation. Training uses AdamW [25] with a one-cycle learning rate "
-  "of 0.002, batch size 64 and 100 epochs. At inference, heat-map peaks above 0.05 give boxes of center plus or minus half "
-  "the predicted width; boxes cut by the window edge are discarded.")
+  "each class into its mirror class and is used as augmentation. Training uses AdamW [31] with a one-cycle learning rate "
+  "of 0.002, batch size 64 and 100 epochs. At inference, a low heat-map peak threshold of 0.05 is used strictly as a "
+  "recall-preserving pre-filter to populate the full precision–recall curve for AP computation; boxes cut by the window "
+  "edge are discarded, while higher operating thresholds (0.1–0.5) govern practical precision–recall trade-offs (Section VI).")
 H2("Image-Based Baseline")
 P("Each window is rendered as a 640 by 640 candlestick image (5 pixels per bar) and every pattern becomes a two-dimensional "
-  "box spanning its bars and its price range. A COCO-pretrained [20] YOLOv8s [18] is fine-tuned for 30 epochs with roughly "
+  "box spanning its bars and price range. A COCO-pretrained [25] YOLOv8s [22] is fine-tuned once for 30 epochs with roughly "
   "9,000 training images (every pattern twice at random shifts, half of them mirrored, plus clean background windows). "
-  "Flips, mosaic and color jitter are disabled because they change the meaning of a candlestick chart. At inference the "
-  "boxes are projected back to bar indices and merged exactly like the detections of the 1D model.")
+  "Flips, mosaic and color jitter are disabled because they alter candlestick semantics. At inference the predicted 2D boxes "
+  "are projected back to bar indices and merged identically to the 1D model. Note that unlike the 1D model (which underwent "
+  "a nine-configuration validation sweep), YOLOv8s was tuned with a single training recipe and fixed rendering resolution; "
+  "broader hyperparameter tuning or alternative rendering styles could improve its accuracy.")
 
 H1("Experiments and Results")
-P("The 1D models were trained on a single T4 GPU; all latencies were measured on the 4-core CPU of a virtual machine without "
-  "GPU. Every number below is computed from the frozen checkpoints with the protocol of Section III.")
+P("The 1D models were trained on a single T4 GPU; single-window CPU latencies were measured on a 4-core virtual machine "
+  "without GPU. Every number below is computed from frozen checkpoints using the protocol of Section III.")
 H2("Main Results")
-P("Table II reports the frozen models on validation and test. The 1D detector reaches an AP50 of "
-  f"{f3(tb['AP50'])} on the test split, against {f3(ty['AP50'])} for YOLOv8s; the mAP is {f3(tb['mAP'])} against "
-  f"{f3(ty['mAP'])}. The confidence intervals overlap partly, so the advantage is suggestive rather than conclusive, but "
-  "the order is the same on validation ({} against {}). AP75 is close to AP50 for every model, which shows that boxes are "
-  "tight once a pattern is found.".format(f3(vb['AP50']), f3(vy['AP50'])))
+P("Table II reports the frozen models on validation and test. On the test split, the 1D detector obtains an AP50 of "
+  f"{f3(tb['AP50'])} {ci(tb)} against {f3(ty['AP50'])} {ci(ty)} for YOLOv8s, and an mAP of {f3(tb['mAP'])} against "
+  f"{f3(ty['mAP'])}. Because the 95% confidence intervals overlap substantially and test mAP values are close, test accuracy "
+  "between the two models should be viewed as comparable rather than conclusively favoring the 1D detector, even though the "
+  f"validation ranking is consistent ({f3(vb['AP50'])} vs. {f3(vy['AP50'])}). AP75 is close to AP50 for every model, "
+  "indicating tight temporal localization once a pattern is detected. For reference, the rule-based candidate generator that "
+  "seeded the labels produces 4,330 test hits (374 labeled and 3,956 unselected): it achieves 1.000 recall by construction "
+  "(and trivial 1.000 AP50 under the ignore rule), but only 0.086 overall strict precision (0.100 macro per class; 0.120 on "
+  "validation) when unselected candidates are counted as false positives.")
 RAW(("table_main",))
 P("We compared nine training configurations of the 1D model on the validation split (Table III: noise, time-warp, "
-  "regularization, width and background ratio). Validation AP50 ranged from 0.341 to 0.373, and the best recipe (noise and time-warp "
-  f"augmentation, {f3(va['AP50'])}) did not transfer: on the test split it obtained {f3(ta['AP50'])}, below the baseline "
-  f"({f3(tb['AP50'])}), well inside the confidence interval. We therefore report augmentation as having no measurable "
-  "effect.")
-P("Fig. 3 shows three random validation windows with the merged detections of the 1D detector; nested and additional "
-  "detections, such as the second and third box in the last window, are typical and are discussed in Section VI. "
-  "A caution about image detectors: the internal validation of the YOLO toolbox reported an mAP50 of about 0.70, but on a "
-  "set built from windows centered on labeled patterns with clean backgrounds. On 20,000 random validation windows, of which "
-  f"only {R['img_yolo']['images_with_pattern']} contain a labeled pattern, the same model obtains an AP50 of "
-  f"{f3(R['img_yolo']['AP50'])} (two-dimensional IoU), in line with the sliding-window result. Evaluation on "
-  "pattern-centered windows therefore overstates what a trader would see.")
+  "regularization, width and background ratio). Validation AP50 ranged from 0.341 to 0.373, and the best recipe (noise and "
+  f"time-warp augmentation, {f3(va['AP50'])}) did not transfer: on the test split it obtained {f3(ta['AP50'])}, below the "
+  f"baseline ({f3(tb['AP50'])}), well inside the confidence interval. We therefore report augmentation as having no "
+  "measurable effect.")
+P("Fig. 3 shows three random validation windows with merged detections of the 1D detector; nested and additional detections "
+  "are discussed in Section VI. A caution about image detectors: the internal validation of the YOLO toolbox reported an "
+  "mAP50 of about 0.70, but on windows centered on labeled patterns with clean backgrounds. On 20,000 random validation "
+  f"windows, of which only {R['img_yolo']['images_with_pattern']} contain a labeled pattern, the same model obtains an AP50 "
+  f"of {f3(R['img_yolo']['AP50'])} (2D IoU), consistent with the sliding-window result. Evaluation on pattern-centered "
+  "windows therefore overstates practical detection performance.")
 RAW(("table_sweep",))
 RAW(("fig", "examples"))
 H2("Per-Class Results")
-P("Table IV lists AP50 per class on the test split. V-shaped and double patterns are found most reliably by the 1D "
-  "detector, while triple patterns and head and shoulders are hardest. YOLOv8s is better than the 1D baseline on four "
-  "classes (double bottom, triple top, head and shoulders, inverse head and shoulders), but with 35 to 63 test instances "
-  "per class most of these differences are within noise. Localization is accurate: the median error of the box center is "
-  f"{tb['center_err_bars']:.1f} bar for the 1D baseline and {ty['center_err_bars']:.1f} bars for YOLOv8s.")
+P("Table IV lists AP50 per class on the test split. V-shaped and double patterns are detected most reliably by the 1D "
+  "detector, while triple patterns and head and shoulders are hardest. YOLOv8s scores higher than the 1D baseline on four "
+  "classes (double bottom, triple top, head and shoulders, inverse head and shoulders). However, with only 35 to 63 test "
+  "instances per class (corresponding to binomial standard errors of roughly 6 to 8 percentage points on per-class recall), "
+  "statistical power per class is low and the per-class rankings in Table IV should be interpreted cautiously. Localization "
+  f"is accurate: median box-center error is {tb['center_err_bars']:.1f} bar for the 1D baseline and "
+  f"{ty['center_err_bars']:.1f} bars for YOLOv8s.")
 RAW(("table_class",))
 H2("Speed")
-P(f"On a 4-core CPU without GPU the 1D detector needs {lat1:.1f} ms per 128-bar window (batch size 1, including "
-  f"normalization and decoding) and processes {R['spd1d']['windows_per_second_batch256']:,.0f} windows per second in "
-  f"batches. YOLOv8s needs {laty:.0f} ms per chart on the same machine, of which rendering takes "
-  f"{R['spdy']['render_ms_median']:.1f} ms, about {ratio} times more. The whole validation sweep of "
-  f"about 83,000 windows took {vb['eval_seconds']:.0f} s on the CPU for the 1D model and "
-  f"{vy['eval_seconds'] / 60:.0f} min on a T4 GPU for YOLOv8s. Training the 1D model for 100 epochs takes about 7 minutes "
-  "on a T4 GPU.")
+P(f"On a 4-core CPU without GPU, the 1D detector requires {lat1:.1f} ms per 128-bar window (batch size 1, including "
+  f"normalization and decoding) and processes {R['spd1d']['windows_per_second_batch256']:,.0f} windows/s in batches, "
+  f"whereas YOLOv8s requires {laty:.0f} ms per chart on the same CPU (including {R['spdy']['render_ms_median']:.1f} ms "
+  f"for candlestick rendering)—about {ratio} times slower. We note that CPU-only timing naturally disfavors a 2D vision "
+  "backbone intended for GPU deployment. Over the full validation sweep of ~83,000 windows, end-to-end evaluation took "
+  f"{vb['eval_seconds']:.0f} s on CPU for the 1D model versus {vy['eval_seconds'] / 60:.0f} min on a T4 GPU for YOLOv8s, "
+  "where the GPU sweep time was dominated by on-the-fly CPU chart rendering, image resizing and host-to-device transfer "
+  "rather than pure forward-pass compute. Training the 1D model for 100 epochs takes about 7 minutes on a T4 GPU.")
 
 H2("Implications for Trading Systems")
-P("A trading system owns its price bars, so it can run the 1D detector directly on them: no chart has to be rendered, the "
-  "latency is a few milliseconds per window, and the price extent of a detected pattern follows from the highest and lowest "
-  "bars inside its time box, which is how the price-range labels of this benchmark are defined. An image detector remains "
-  "attractive when only chart images are available, but it depends on a fixed rendering style and, in our experiments, was "
-  "both slower and less accurate under the same protocol.")
+P("Because a trading platform already maintains raw OHLC bars, a lightweight 1D detector avoids chart rendering and runs "
+  "in milliseconds on commodity CPUs, while the price extent of any detected span follows directly from the highest and "
+  "lowest bars inside its time box. An image detector remains relevant when only chart screenshots are available, though it "
+  "depends on a fixed rendering style and incurs substantially higher inference and preprocessing overhead. Nevertheless, "
+  "converting this offline detector into a live trading component still requires causal windowing and latency-aware "
+  "confirmation rules.")
 
 H1("Error Analysis and Limitations")
-P("We analyzed the 1D baseline on the validation split at a confidence of 0.3. It finds "
-  f"{f2(err['0.3']['recall_any_class'])} of the labeled patterns, and {f2(err['0.3']['recall_right_class'])} with the "
-  f"correct class; among the patterns found, {f2(err['0.3']['class_accuracy_of_found'])} receive the correct class. An AP "
-  f"computed without looking at the class is {f3(R['err']['class_agnostic_AP50'])}, almost the same as the class-aware "
-  f"{f3(vb['AP50'])}: classification is not the bottleneck. Precision is the bottleneck: of {err['0.3']['detections']:,} detections only a "
-  f"fraction of {f2(err['0.3']['precision_any_class'])} match a labeled pattern, and {f2(err['0.3']['precision_vs_selected_or_detector_hit'])} "
-  "if matches with unselected rule-based candidates are also counted as valid. At a confidence of 0.5 recall falls to "
-  f"{f2(err['0.5']['recall_any_class'])} and these precisions rise to {f2(err['0.5']['precision_any_class'])} and "
-  f"{f2(err['0.5']['precision_vs_selected_or_detector_hit'])}. Since only 11.6 percent of the candidates are labeled, AP "
-  "understates the precision a trader would experience; quantifying it requires an expert audit of the detections, which we "
-  "leave to future work.")
-P("Further limitations are the following. The labels follow one rule-based convention plus a manual selection, so the "
-  "benchmark measures agreement with that convention. Patterns are confirmed ones, i.e., a pattern is only available after "
-  "its neckline break. The split follows time and is not class-balanced (35 to 63 test instances per class; 15 test "
-  "patterns for cryptocurrencies and 14 for stocks), which makes per-class and per-market numbers noisy. Only eight "
-  "patterns and our own rendering style are covered.")
+P("To examine precision–recall trade-offs across operating points, Table V summarizes the 1D baseline on the validation "
+  "split (426 labeled patterns) at confidence thresholds from 0.1 to 0.5. Classification is not the bottleneck: class-agnostic "
+  f"AP50 is {f3(R['err']['class_agnostic_AP50'])}, nearly identical to class-aware AP50 ({f3(vb['AP50'])}), and conditional "
+  "class accuracy among detected patterns remains high (0.93 to 0.96 across all thresholds). Instead, precision is the "
+  f"bottleneck: at confidence 0.3, recall reaches {f2(err['0.3']['recall_any_class'])} ({f2(err['0.3']['recall_right_class'])} "
+  f"with the right class), yet only {f2(err['0.3']['precision_any_class'])} of {err['0.3']['detections']:,} detections match "
+  f"a labeled pattern, rising to {f2(err['0.3']['precision_vs_selected_or_detector_hit'])} when unselected rule-based "
+  f"candidates are counted as valid. Raising the threshold to 0.5 reduces detections by more than half "
+  f"({err['0.5']['detections']:,}) and raises these precisions to {f2(err['0.5']['precision_any_class'])} and "
+  f"{f2(err['0.5']['precision_vs_selected_or_detector_hit'])}, at the cost of lowering recall to "
+  f"{f2(err['0.5']['recall_any_class'])}. Because only 11.6% of rule-based candidates are labeled, AP understates true "
+  "precision; quantifying deployed precision requires an expert audit of detections.")
+RAW(("table_thresh",))
+P("Several limitations bound these conclusions. First, evaluation is offline and non-causal: labeled patterns are "
+  "neckline-confirmed and 128-bar windows include post-pattern bars, so causal streaming evaluation remains essential. "
+  "Second, forex dominates (76.9% overall; 283 of 374 test patterns vs. 15 crypto and 14 stocks), limiting cross-market "
+  "statistical power. Third, ignoring detections overlapping unselected rule-based candidates may favor rule-like detectors, "
+  "while the 11.6% hand-selected subset emphasizes clean textbook formations. Fourth, YOLOv8s had a smaller tuning budget "
+  "than the 1D sweep, and additional baselines—kernel-regression rules [6], generic TCNs [17], [18] and transformers [19]—are "
+  "needed to contextualize AP. Finally, other pattern families (triangles, flags, wedges) and rendering styles warrant future study.")
 
 H1("Conclusion")
-P("We presented a benchmark for detecting classic chart patterns on raw financial series and a protocol that copes with "
-  "incomplete labels. A small 1D detector localizes patterns accurately and classifies them well, runs about "
-  f"{ratio} times faster than a pretrained image detector and obtains a higher AP50 on the test split "
-  f"({f3(tb['AP50'])} against {f3(ty['AP50'])}). Its precision is limited mainly by unlabeled patterns, so the next steps are "
-  "an expert audit of the detections, a class-balanced temporal split, more pattern types and streaming evaluation.")
+P("We presented an offline detection benchmark for classic chart patterns on raw financial OHLC series across five markets "
+  "(predominantly forex) together with an incomplete-label evaluation protocol. A lightweight 1D adaptation of CenterNet "
+  "localizes and classifies patterns accurately, achieving test accuracy comparable to a pretrained YOLOv8s image baseline "
+  f"({f3(tb['AP50'])} vs. {f3(ty['AP50'])} AP50 with overlapping 95% confidence intervals) while running about {ratio} times "
+  "faster on CPU. Error and threshold analyses show that precision is limited chiefly by unlabeled patterns rather than "
+  "classification errors. Priority next steps are causal streaming evaluation, expert auditing of detections, sensitivity "
+  "analysis of the ignore rule, per-market confidence intervals, and comparisons against TCN, transformer and classical "
+  "rule-based baselines.")
 
-AVAIL = "The code and the data are available from the corresponding author upon reasonable request."
+AVAIL = "The code and label files are available from the corresponding author upon reasonable request."
 
 REFS = [
     "T. N. Bulkowski, <i>Encyclopedia of Chart Patterns</i>, 2nd ed. Hoboken, NJ: Wiley, 2005.",
@@ -475,17 +507,28 @@ REFS = [
     "Conf. Comput. Vis. (ICCV)</i>, 2019, pp. 9627–9636.",
     "Z. Shou, D. Wang, and S.-F. Chang, “Temporal action localization in untrimmed videos via multi-stage CNNs,” in "
     "<i>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</i>, 2016, pp. 1049–1058.",
+    "C. Lea, M. D. Flynn, R. Vidal, A. Reiter, and G. D. Hager, “Temporal convolutional networks for action segmentation "
+    "and detection,” in <i>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</i>, 2017, pp. 1003–1012.",
+    "S. Bai, J. Z. Kolter, and V. Koltun, “An empirical evaluation of generic convolutional and recurrent networks for "
+    "sequence modeling,” arXiv:1803.01271, 2018.",
     "C.-L. Zhang, J. Wu, and Y. Li, “ActionFormer: Localizing moments of actions with transformers,” in <i>Proc. Eur. Conf. "
     "Comput. Vis. (ECCV)</i>, 2022, pp. 492–510.",
+    "M. Mohammadiha, M. Bahaghighat, and F. Özen, “Financial pattern recognition using feature extraction and "
+    "classification,” in <i>Proc. IEEE 34th Int. Conf. Microelectron. (MIEL)</i>, 2025, doi: 10.1109/MIEL66332.2025.11261164.",
+    "Z. Ahmadzadeh Layegh, M. Bahaghighat, and Z. Noori, “Candlestick type prediction in financial charts,” <i>Sakarya "
+    "Univ. J. Comput. Inf. Sci.</i>, vol. 9, no. 5, pp. 1627–1646, 2026, doi: 10.35377/saucis...1850817.",
     "G. Jocher, A. Chaurasia, and J. Qiu, “Ultralytics YOLOv8,” software, 2023. [Online]. "
     "Available: https://github.com/ultralytics/ultralytics",
     "T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, “Focal loss for dense object detection,” in <i>Proc. IEEE Int. "
     "Conf. Comput. Vis. (ICCV)</i>, 2017, pp. 2980–2988.",
+    "Z. Wu, N. Bodla, B. Singh, M. Najibi, R. Chellappa, and L. S. Davis, “Soft sampling for robust object detection,” "
+    "arXiv:1806.06986, 2018.",
     "T.-Y. Lin <i>et al.</i>, “Microsoft COCO: Common objects in context,” in <i>Proc. Eur. Conf. Comput. Vis. (ECCV)</i>, "
     "2014, pp. 740–755.",
     "M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman, “The PASCAL visual object classes (VOC) "
     "challenge,” <i>Int. J. Comput. Vis.</i>, vol. 88, no. 2, pp. 303–338, 2010.",
     "B. Efron, “Bootstrap methods: Another look at the jackknife,” <i>Ann. Statist.</i>, vol. 7, no. 1, pp. 1–26, 1979.",
+    "B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>. New York, NY: Chapman & Hall, 1993.",
     "K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image recognition,” in <i>Proc. IEEE Conf. Comput. "
     "Vis. Pattern Recognit. (CVPR)</i>, 2016, pp. 770–778.",
     "F. Yu and V. Koltun, “Multi-scale context aggregation by dilated convolutions,” in <i>Proc. Int. Conf. Learn. "
@@ -495,10 +538,10 @@ REFS = [
 ]
 
 FIGS = {
-    "pipeline": ("fig1_pipeline.png", 3.1, 101, "Overview of the benchmark pipeline and of the two compared detectors."),
+    "pipeline": ("fig1_pipeline.png", 2.95, 101, "Overview of the benchmark pipeline and of the two compared detectors."),
     "arch": ("fig_arch.png", 3.37, 102, "Architecture of the 1D detector: dilated residual blocks keep the full temporal resolution and "
              "three heads predict class heat-maps, widths and center offsets."),
-    "examples": ("fig2_examples.png", 3.37, 103, "Three random validation windows that contain a labeled pattern (green: ground truth; blue "
+    "examples": ("fig2_examples.png", 3.25, 103, "Three random validation windows that contain a labeled pattern (green: ground truth; blue "
                  "dashed: detections of the 1D detector above a score of 0.3 after merging sliding windows). The detector predicts the time "
                  "span only; the vertical extent of every box is the price range of the bars inside its span. H&S: head and shoulders."),
 }
@@ -546,6 +589,24 @@ def build_table(kind):
             m = load(path); rows.append([name, f3(m["AP50"]), f3(m["mAP"])])
         return [cap("Validation results of the 1D model configurations"),
                 table([140, 46, 46], ["Configuration", "Val AP50", "Val mAP"], rows)]
+    if kind == "table_thresh":
+        rows = []
+        for t in ("0.1", "0.2", "0.3", "0.5"):
+            e = err[t]
+            rows.append([
+                t,
+                f"{e['detections']:,}",
+                f2(e["recall_any_class"]),
+                f2(e["recall_right_class"]),
+                f2(e["class_accuracy_of_found"]),
+                f2(e["precision_any_class"]),
+                f2(e["precision_vs_selected_or_detector_hit"]),
+            ])
+        return [cap("Validation threshold sensitivity of the 1D baseline"),
+                table([24, 34, 38, 34, 34, 34, 38],
+                      ["Thr.", "Dets", "Rec. any", "Rec. cls", "Cls acc.", "Prec. lbl", "Prec. all<sup>a</sup>"],
+                      rows, first_left=False, keep_last=True),
+                note("a", "Precision counting matches with either labeled patterns or unselected rule-based candidates as valid.")]
     raise KeyError(kind)
 
 
@@ -567,7 +628,7 @@ def main():
         title_p.append(r)
     body.remove(ch[2])
 
-    # authors: three blocks in the three-column section (keep ch[3] section carrier and ch[11], ch[12] section carriers)
+    # authors: three blocks in the three-column section
     for i in range(4, 11):
         body.remove(ch[i])
     anchor = ch[11]
@@ -588,7 +649,6 @@ def main():
     kw = para("Keywords"); kw.append(run("Keywords—" + KEYWORDS)); out.append(kw)
 
     media = {}
-    fig_n = 0
     for kind, payload in BODY:
         if kind == "h1": out.append(para("Heading1", payload))
         elif kind == "h2": out.append(para("Heading2", payload))
@@ -613,7 +673,6 @@ def main():
         pp = p.find(W + "pPr")
         ind = etree.SubElement(pp, W + "ind"); ind.set(W + "start", "17.70pt"); ind.set(W + "hanging", "17.70pt")
         out.append(p)
-    # new section carrier paragraph (the template stored it inside a reference paragraph)
     sp = E("w:p"); spp = etree.SubElement(sp, W + "pPr"); spp.append(sect); out.append(sp)
     tail = E("w:p"); out.append(tail)
     for el in out:
@@ -621,20 +680,19 @@ def main():
 
     parts["word/document.xml"] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
-    # image relationships + files
     rels = etree.fromstring(parts["word/_rels/document.xml.rels"])
     for rid, path in media.items():
         el = etree.SubElement(rels, "{http://schemas.openxmlformats.org/package/2006/relationships}Relationship")
         el.set("Id", rid); el.set("Type", NS["r"] + "/image"); el.set("Target", f"media/{path.name}")
         parts[f"word/media/{path.name}"] = path.read_bytes(); order.append(f"word/media/{path.name}")
-    for rel in list(rels):                                    # drop the unused hyperlink of the template's sample reference
+    for rel in list(rels):
         if rel.get("Id") == "rId15":
             rels.remove(rel)
     parts["word/_rels/document.xml.rels"] = etree.tostring(rels, xml_declaration=True, encoding="UTF-8", standalone=True)
 
     core = parts["docProps/core.xml"].decode("utf-8")
     core = re.sub(r"<dc:title>.*?</dc:title>", f"<dc:title>{TITLE}</dc:title>", core)
-    core = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>Mahdi Mohammadiha, Alireza Asl Nemati, Mahdi Bahaghighat</dc:creator>", core)
+    core = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>Mahdi Mohammadiha, Mahdi Bahaghighat, Alireza Asl Nemati</dc:creator>", core)
     parts["docProps/core.xml"] = core.encode("utf-8")
 
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zout:
