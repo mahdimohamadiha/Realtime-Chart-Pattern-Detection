@@ -156,7 +156,7 @@ def table(widths, header, rows, bold_last=False, first_left=True, keep_last=Fals
         tr = etree.SubElement(tbl, W + "tr")
         trp = etree.SubElement(tr, W + "trPr")
         etree.SubElement(trp, W + "cantSplit")
-        etree.SubElement(trp, W + "trHeight").set(W + "val", "220")
+        etree.SubElement(trp, W + "trHeight").set(W + "val", "195")
         if head:
             etree.SubElement(trp, W + "tblHeader")
         etree.SubElement(trp, W + "jc").set(W + "val", "center")
@@ -287,11 +287,9 @@ def RAW(el): BODY.append(("raw", el))
 
 
 H1("Introduction")
-P("Classic chart patterns, such as double tops, triple bottoms and head and shoulders formations, are a staple of "
-  "technical analysis [1]–[3]. Their predictive value is debated [4], [5], yet the algorithmic recognition of such patterns "
-  "and its statistical content have been studied for more than two decades [6]; pattern recognition has been used to build "
-  "trading rules [7] and to classify chart patterns formally [8]. Chart patterns remain a common visual tool on trading "
-  "screens that update bar by bar.")
+P("Classic chart patterns (e.g., double tops, triple bottoms and head and shoulders) are a staple of technical analysis "
+  "[1]–[3]. While their predictive value is debated [4], [5], algorithmic recognition [6], rule-based trading [7] and formal "
+  "classification [8] have been studied for over two decades, and patterns remain widely used on bar-by-bar trading screens.")
 P("Learning-based work on chart patterns has mostly treated the problem as image classification: candlesticks or windows of "
   "a time series are converted to pictures and classified by convolutional networks [9]–[11]. While convenient for "
   "benchmarking, pre-cropped classification omits localization: an analytical or trading pipeline operates on a continuous "
@@ -313,11 +311,9 @@ BUL("A multi-baseline comparison of a 1D CenterNet-style CNN against pretrained 
     "including CPU/GPU latency benchmarks and confidence-threshold error analysis.")
 
 H1("Related Work")
-P("Chart patterns are described in the practitioner literature [1]–[3], and empirical studies of technical trading rules "
-  "reach mixed conclusions [4], [5]. Computational approaches smooth the price series and identify patterns with rules or "
-  "kernel regression [6]; later work builds trading rules on pattern recognition [7] or formalizes the classification of "
-  "chart patterns [8]. Rule-based detectors are fast and transparent but encode one fixed definition, which is also how the "
-  "labeled instances of our benchmark were produced (Section III).")
+P("Practitioner texts catalog classic formations [1]–[3], while empirical studies of technical rules report mixed returns "
+  "[4], [5]. Computational methods detect patterns via kernel-regression smoothing [6], trading-rule templates [7] or formal "
+  "grammars [8]; such rule-based detectors are fast and transparent but encode one fixed definition (Section III).")
 P("Convolutional networks have been applied to candlestick charts encoded as images [9], to time series converted to images "
   "for trading [10] and to images of time series for classification and imputation [11]. In our earlier work, hand-crafted "
   "keypoint features and classical classifiers were compared on synthetically generated chart-pattern images [20], and the "
@@ -429,31 +425,30 @@ P("Table II reports all models on validation and test. On the test split, the 1D
   "generator that seeded the labels emits 4,330 test hits (374 labeled, 3,956 unselected): recall is 1.000 by construction, "
   "but strict precision without the ignore rule is only 0.086 (0.100 macro per class; 0.120 on validation).")
 RAW(("table_main",))
-P("We compared nine training configurations of the 1D CNN on validation (Table III: noise, time-warp, regularization, "
-  "width and background ratio). Validation AP50 ranged from 0.341 to 0.373, and the best recipe (noise and time-warp, "
-  f"{f3(va['AP50'])}) did not transfer to test ({f3(ta['AP50'])}, inside the baseline CI). We therefore report augmentation "
-  "as having no measurable effect. Fig. 3 shows three random validation windows with merged 1D detections. Note also that "
-  "the YOLO toolbox's internal mAP50 (~0.70) is computed on pattern-centered windows; on 20,000 random validation windows "
-  f"({R['img_yolo']['images_with_pattern']} containing a labeled pattern), the same checkpoint obtains AP50 "
-  f"{f3(R['img_yolo']['AP50'])} (2D IoU), matching the sliding-window protocol.")
-RAW(("table_sweep",))
+P("Across nine 1D validation configurations (noise, time-warp, dropout 0.3/weight decay 0.05, 32/64/128 channels and "
+  "2x/4x background ratio), validation AP50 ranged from 0.341 to 0.373 (mAP 0.289–0.318), and the best recipe (noise and "
+  f"time-warp, {f3(va['AP50'])}) did not transfer to test ({f3(ta['AP50'])}, inside the baseline CI), indicating no measurable "
+  "augmentation gain. Fig. 3 shows three random validation windows with merged 1D detections. Note also that the YOLO "
+  "toolbox's internal mAP50 (~0.70) uses pattern-centered windows; on 20,000 random validation windows "
+  f"({R['img_yolo']['images_with_pattern']} with a labeled pattern), it obtains AP50 {f3(R['img_yolo']['AP50'])} (2D IoU), "
+  "matching the sliding-window result.")
 RAW(("fig", "examples"))
 H2("Per-Class Results")
-P("Table IV lists test AP50 per class. V-shaped and double patterns are detected most reliably by the 1D CNN, while triple "
+P("Table III lists test AP50 per class. V-shaped and double patterns are detected most reliably by the 1D CNN, while triple "
   "patterns and head and shoulders are hardest. YOLOv8s scores higher on four classes, yet with only 35 to 63 test "
   "instances per class (binomial standard errors of roughly 6 to 8 percentage points on per-class recall), statistical "
-  "power per class is low and Table IV rankings should be interpreted cautiously. Localization is accurate: median center "
+  "power per class is low and Table III rankings should be interpreted cautiously. Localization is accurate: median center "
   f"error is {tb['center_err_bars']:.1f} bar for the 1D CNN, {tr_t['center_err_bars']:.1f} bar for the 1D Transformer and "
   f"{ty['center_err_bars']:.1f} bars for YOLOv8s.")
 RAW(("table_class",))
 H2("Per-Market CIs, Ignore-Rule Sensitivity and Causal Evaluation")
-P("Table V disaggregates test AP50 by market with 95% cluster-bootstrap CIs. On forex (283 test patterns, 76.9% of total "
+P("Table IV disaggregates test AP50 by market with 95% cluster-bootstrap CIs. On forex (283 test patterns, 76.9% of total "
   f"data), the 1D CNN clearly leads YOLOv8s ({f3(pm['forex']['1d']['AP50']['point'])} vs. "
   f"{f3(pm['forex']['yolo']['AP50']['point'])}). Across all non-forex markets combined (91 test patterns), both models are "
   f"nearly tied ({f3(pm['non_forex']['1d']['AP50']['point'])} vs. {f3(pm['non_forex']['yolo']['AP50']['point'])}), and "
   "individual small markets (14 to 36 patterns) exhibit wide CIs, confirming that cross-market claims must remain cautious.")
 RAW(("table_market",))
-P("Table VI examines sensitivity to the incomplete-label ignore rule and to strictly causal windowing. Tightening the "
+P("Table V examines sensitivity to the incomplete-label ignore rule and to strictly causal windowing. Tightening the "
   f"ignore overlap from 0.5 to 0.3 leaves both models virtually unchanged (1D: {f3(ign_s['ignore_0.3']['1d']['AP50']['point'])}; "
   f"YOLOv8s: {f3(ign_s['ignore_0.3']['yolo']['AP50']['point'])}). Disabling the ignore rule entirely lowers absolute scores "
   "because unlabeled valid patterns become false positives, yet preserves the exact ranking (1D AP50 "
@@ -466,48 +461,43 @@ P("Table VI examines sensitivity to the incomplete-label ignore rule and to stri
   "candles.")
 RAW(("table_sens",))
 H2("Speed: CPU and GPU Benchmarks")
-P(f"On a 4-core CPU without GPU, the 1D CNN requires {lat1:.1f} ms per 128-bar window (batch 1, including normalization "
-  f"and decoding) and processes {R['spd1d']['windows_per_second_batch256']:,.0f} windows/s in batches, versus {laty:.0f} ms "
-  f"per chart for YOLOv8s ({R['spdy']['render_ms_median']:.1f} ms rendering)—about {ratio_cpu}x slower. Because CPU timing "
-  "disfavors 2D vision models, we also benchmarked both checkpoints on the same Tesla T4 GPU: at batch size 1, the 1D CNN "
-  f"takes {gpu['1d_gpu_b1_ms_median']:.2f} ms (p95 {gpu['1d_gpu_b1_ms_p95']:.2f} ms) versus "
-  f"{gpu['yolo_gpu_b1_pure_ms_median']:.2f} ms pure GPU forward ({gpu['yolo_gpu_b1_e2e_ms_median']:.2f} ms including "
-  f"rendering) for YOLOv8s (~{ratio_gpu_b1}x slower). At batch size 64, the 1D CNN reaches "
-  f"{gpu['1d_gpu_b64_win_per_sec']:,.0f} windows/s ({gpu['1d_gpu_b64_ms_per_win']:.3f} ms/window) versus "
-  f"{gpu['yolo_gpu_b64_pure_win_per_sec']:.1f} windows/s ({gpu['yolo_gpu_b64_pure_ms_per_win']:.2f} ms/window) for YOLOv8s "
-  f"(~{ratio_gpu_b64}x higher throughput). Over the full ~83,000-window validation sweep, evaluation took "
-  f"{vb['eval_seconds']:.0f} s on CPU for 1D versus {vy['eval_seconds'] / 60:.0f} min on T4 GPU for YOLOv8s (dominated by "
-  "on-the-fly CPU rendering and host-to-device transfer). Training the 1D CNN for 100 epochs takes ~7 min on a T4 GPU.")
+P(f"On a 4-core CPU, the 1D CNN takes {lat1:.1f} ms/window (batch 1; {R['spd1d']['windows_per_second_batch256']:,.0f} "
+  f"win/s batched) vs. {laty:.0f} ms for YOLOv8s ({R['spdy']['render_ms_median']:.1f} ms rendering; ~{ratio_cpu}x slower). "
+  f"On the same Tesla T4 GPU, batch-1 latency is {gpu['1d_gpu_b1_ms_median']:.2f} ms (p95 {gpu['1d_gpu_b1_ms_p95']:.2f} ms) "
+  f"for 1D vs. {gpu['yolo_gpu_b1_pure_ms_median']:.2f} ms pure GPU ({gpu['yolo_gpu_b1_e2e_ms_median']:.2f} ms with rendering) "
+  f"for YOLOv8s (~{ratio_gpu_b1}x slower); at batch 64, throughput is {gpu['1d_gpu_b64_win_per_sec']:,.0f} vs. "
+  f"{gpu['yolo_gpu_b64_pure_win_per_sec']:.1f} win/s (~{ratio_gpu_b64}x faster). Full ~83k-window validation took "
+  f"{vb['eval_seconds']:.0f} s (CPU) for 1D vs. {vy['eval_seconds'] / 60:.0f} min (T4 GPU, rendering/transfer-bound) for "
+  "YOLOv8s; 100-epoch 1D training takes ~7 min on T4.")
 
 H1("Error Analysis and Limitations")
-P("Table VII summarizes validation precision–recall trade-offs of the 1D CNN (426 labeled patterns) across confidence "
-  f"thresholds 0.1 to 0.5. Classification is not the bottleneck: class-agnostic AP50 is {f3(R['err']['class_agnostic_AP50'])} "
-  f"versus class-aware {f3(vb['AP50'])}, and conditional class accuracy among found patterns stays between 0.93 and 0.96. "
-  f"Precision is the bottleneck: at confidence 0.3, recall reaches {f2(err['0.3']['recall_any_class'])} "
-  f"({f2(err['0.3']['recall_right_class'])} right class), while {f2(err['0.3']['precision_any_class'])} of "
-  f"{err['0.3']['detections']:,} detections match a labeled pattern and {f2(err['0.3']['precision_vs_selected_or_detector_hit'])} "
-  "match either a labeled pattern or an unselected rule-based candidate. Raising the threshold to 0.5 cuts detections to "
-  f"{err['0.5']['detections']:,} and increases these precisions to {f2(err['0.5']['precision_any_class'])} and "
-  f"{f2(err['0.5']['precision_vs_selected_or_detector_hit'])} at recall {f2(err['0.5']['recall_any_class'])}.")
-RAW(("table_thresh",))
-P("Several limitations remain. First, although causal windowing confirms zero-lookahead localization of confirmed spans, "
-  "ground-truth labels are neckline-confirmed; early pre-breakout detection is not evaluated here. Second, forex accounts "
-  "for 76.9% of instances (only 15 crypto and 14 stock test patterns), so non-forex CIs remain wide. Third, quantifying "
-  "true deployed precision beyond the 11.6% labeled share requires human expert auditing of detections (we release a "
-  "200-sample stratified audit sheet in our repository for follow-up annotation). Fourth, YOLOv8s received a single "
-  "fine-tuning budget and one candlestick rendering style. Finally, extending the benchmark to continuation patterns "
-  "(triangles, flags, wedges) and multi-style chart renderings remains important future work.")
+P("We evaluated validation precision–recall sensitivity of the 1D CNN (426 labeled patterns) across confidence thresholds "
+  "0.1, 0.2, 0.3 and 0.5. Classification is not the bottleneck: class-agnostic AP50 is "
+  f"{f3(R['err']['class_agnostic_AP50'])} vs. class-aware {f3(vb['AP50'])}, and conditional class accuracy among found "
+  "patterns stays high (0.93–0.96). Precision is the bottleneck across all operating points: at 0.1/0.2/0.3/0.5, total "
+  f"detections drop from {err['0.1']['detections']:,} to {err['0.2']['detections']:,}, {err['0.3']['detections']:,} and "
+  f"{err['0.5']['detections']:,}; recall (any/right class) moves from {f2(err['0.1']['recall_any_class'])}/"
+  f"{f2(err['0.1']['recall_right_class'])} to {f2(err['0.2']['recall_any_class'])}/{f2(err['0.2']['recall_right_class'])}, "
+  f"{f2(err['0.3']['recall_any_class'])}/{f2(err['0.3']['recall_right_class'])} and {f2(err['0.5']['recall_any_class'])}/"
+  f"{f2(err['0.5']['recall_right_class'])}; precision against labeled patterns rises from {f2(err['0.1']['precision_any_class'])} "
+  f"to {f2(err['0.2']['precision_any_class'])}, {f2(err['0.3']['precision_any_class'])} and {f2(err['0.5']['precision_any_class'])} "
+  f"(and from {f2(err['0.1']['precision_vs_selected_or_detector_hit'])} to {f2(err['0.2']['precision_vs_selected_or_detector_hit'])}, "
+  f"{f2(err['0.3']['precision_vs_selected_or_detector_hit'])} and {f2(err['0.5']['precision_vs_selected_or_detector_hit'])} "
+  "when unselected rule-based candidates are also counted as valid).")
+P("Key limitations remain: (i) ground-truth spans are neckline-confirmed (pre-breakout forecasting is not evaluated); "
+  "(ii) forex dominates (76.9%; 15 crypto and 14 stock test patterns), leaving non-forex CIs wide; (iii) true deployed "
+  "precision beyond the 11.6% labeled share requires human auditing (a 200-sample stratified audit sheet is released); "
+  "(iv) YOLOv8s used one tuning recipe and rendering style; and (v) continuation patterns (triangles, flags, wedges) and "
+  "alternative chart styles warrant future work.")
 
 H1("Conclusion")
-P("We presented a detection benchmark for classic chart patterns on raw financial OHLC series across five markets "
-  "(predominantly forex) with an incomplete-label evaluation protocol. A lightweight 1D CenterNet-style CNN achieves a "
-  f"statistically significant paired AP50 gain over pretrained YOLOv8s ({f3(tb['AP50'])} vs. {f3(ty['AP50'])}, "
-  f"p={pb['delta_AP50']['p_two_sided']:.3f}), comparable mAP ({f3(tb['mAP'])} vs. {f3(ty['mAP'])}, "
-  f"p={pb['delta_mAP']['p_two_sided']:.3f}), and clearly outperforms both a matched-capacity 1D Transformer "
-  f"({f3(tr_t['AP50'])}) and classical kernel smoothing ({f3(lo_t['AP50'])}), while running ~{ratio_cpu}x faster on CPU "
-  f"and ~{ratio_gpu_b1}x faster per window (~{ratio_gpu_b64}x batched throughput) on a T4 GPU. Relative rankings hold "
-  "without the ignore rule, and strictly causal zero-lookahead evaluation preserves AP50. Future work will focus on expert "
-  "auditing of detections, balanced non-forex collection, pre-breakout forecasting and additional pattern families.")
+P("We presented a raw-OHLC chart-pattern detection benchmark across five markets (predominantly forex) with an "
+  "incomplete-label protocol. A lightweight 1D CenterNet-style CNN achieves a significant paired AP50 gain over YOLOv8s "
+  f"({f3(tb['AP50'])} vs. {f3(ty['AP50'])}, p={pb['delta_AP50']['p_two_sided']:.3f}), comparable mAP ({f3(tb['mAP'])} vs. "
+  f"{f3(ty['mAP'])}, p={pb['delta_mAP']['p_two_sided']:.3f}), and outperforms a 1D Transformer ({f3(tr_t['AP50'])}) and "
+  f"Lo et al. ({f3(lo_t['AP50'])}), while running ~{ratio_cpu}x faster on CPU and ~{ratio_gpu_b1}x faster (~{ratio_gpu_b64}x "
+  "batched) on T4 GPU. Rankings hold without the ignore rule and causal zero-lookahead evaluation preserves AP50. Next "
+  "steps include expert auditing, balanced non-forex data, pre-breakout forecasting and additional pattern families.")
 
 AVAIL = "Code, label files, evaluation scripts and the 200-sample audit sheet are available from the corresponding author upon reasonable request."
 
@@ -573,10 +563,10 @@ REFS = [
 ]
 
 FIGS = {
-    "pipeline": ("fig1_pipeline.png", 2.9, 101, "Overview of the benchmark pipeline and of the compared detectors."),
-    "arch": ("fig_arch.png", 3.3, 102, "Architecture of the 1D CNN detector: dilated residual blocks preserve full temporal resolution and "
+    "pipeline": ("fig1_pipeline.png", 2.45, 101, "Overview of the benchmark pipeline and of the compared detectors."),
+    "arch": ("fig_arch.png", 2.85, 102, "Architecture of the 1D CNN detector: dilated residual blocks preserve full temporal resolution and "
              "three heads predict class heat-maps, widths and center offsets."),
-    "examples": ("fig2_examples.png", 3.2, 103, "Three random validation windows containing a labeled pattern (green: ground truth; blue "
+    "examples": ("fig2_examples.png", 2.7, 103, "Three random validation windows containing a labeled pattern (green: ground truth; blue "
                  "dashed: 1D CNN detections above 0.3 after merging sliding windows). Vertical box extent reflects the price range of bars "
                  "inside the predicted time span. H&S: head and shoulders."),
 }
