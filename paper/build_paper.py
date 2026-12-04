@@ -484,11 +484,11 @@ P("We evaluated validation precision–recall sensitivity of the 1D CNN (426 lab
   f"(and from {f2(err['0.1']['precision_vs_selected_or_detector_hit'])} to {f2(err['0.2']['precision_vs_selected_or_detector_hit'])}, "
   f"{f2(err['0.3']['precision_vs_selected_or_detector_hit'])} and {f2(err['0.5']['precision_vs_selected_or_detector_hit'])} "
   "when unselected rule-based candidates are also counted as valid).")
-P("Key limitations remain: (i) ground-truth spans are neckline-confirmed (pre-breakout forecasting is not evaluated); "
-  "(ii) forex dominates (76.9%; 15 crypto and 14 stock test patterns), leaving non-forex CIs wide; (iii) true deployed "
-  "precision beyond the 11.6% labeled share requires human auditing (a 200-sample stratified audit sheet is released); "
-  "(iv) YOLOv8s used one tuning recipe and rendering style; and (v) continuation patterns (triangles, flags, wedges) and "
-  "alternative chart styles warrant future work.")
+P("Several limitations bound these findings. Ground-truth spans require neckline confirmation, so pre-breakout "
+  "forecasting is not evaluated. Forex accounts for 76.9% of instances (only 15 crypto and 14 stock test patterns), "
+  "leaving non-forex CIs wide. Measuring true deployed precision beyond the 11.6% labeled subset requires human auditing, "
+  "for which we release a 200-sample stratified audit sheet. Finally, YOLOv8s used one tuning recipe and rendering style, "
+  "and continuation patterns (triangles, flags, wedges) and other chart styles remain future work.")
 
 H1("Conclusion")
 P("We presented a raw-OHLC chart-pattern detection benchmark across five markets (predominantly forex) with an "
@@ -605,7 +605,8 @@ def build_table(kind):
         mac = lambda m: f3(sum(m["ap_per_class"][k] for k in CKEYS) / len(CKEYS))
         rows.append(["Mean", str(sum(n)), mac(tb), mac(tr_t), mac(ty)])
         return [cap("Test AP50 per class"),
-                table([74, 28, 42, 46, 44], ["Class", "Count", "1D CNN", "1D Transf.", "YOLOv8s"], rows, bold_last=True)]
+                table([74, 28, 42, 46, 44], ["Class", "Count", "1D CNN", "1D Transf.", "YOLOv8s"], rows, bold_last=True),
+                para(None, spacing={"before": "0pt", "after": "4pt"}, size=2)]
     if kind == "table_sweep":
         cfg = [("Baseline (no augmentation)", "results/c64/val_eval_final.json"), ("Noise", "results/1d-a_noise/val_metrics.json"),
                ("Time-warp", "results/1d-b_warp/val_metrics.json"), ("Noise and time-warp", "results/1d-c_aug/val_metrics.json"),
@@ -632,7 +633,8 @@ def build_table(kind):
                 f"{f3(m['yolo']['AP50']['point'])} {ci(m['yolo']['AP50'])}",
             ])
         return [cap("Per-market test AP50 with 95% cluster-bootstrap CIs"),
-                table([58, 24, 76, 76], ["Market", "Test GT", "1D CNN AP50 (95% CI)", "YOLOv8s AP50 (95% CI)"], rows, bold_last=True)]
+                table([58, 24, 76, 76], ["Market", "Test GT", "1D CNN AP50 (95% CI)", "YOLOv8s AP50 (95% CI)"], rows, bold_last=True),
+                para(None, spacing={"before": "0pt", "after": "5pt"}, size=2)]
     if kind == "table_sens":
         rows = [
             ["Ignore IoU ≥ 0.5 (default)",

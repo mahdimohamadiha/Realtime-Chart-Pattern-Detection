@@ -89,20 +89,24 @@ def fig2(seed=7, n=3, thr=0.3):
 
 
 def fig_arch():
-    fig, ax = plt.subplots(figsize=(3.45, 1.55)); ax.set_xlim(0, 17.2); ax.set_ylim(0, 7.6); ax.axis("off")
-    def box(x, y, w, h, text, fc="#f2f2f2", fs=6.2):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=fc, ec="black", lw=0.6))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, linespacing=1.15)
+    fig, ax = plt.subplots(figsize=(3.55, 1.48))
+    ax.set_xlim(0, 21.0); ax.set_ylim(0, 7.6); ax.axis("off")
+    def box(x, y, w, h, text, fc="#f2f2f2", fs=5.8):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.05,rounding_size=0.20", fc=fc, ec="#1a1a1a", lw=0.75, zorder=2))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, linespacing=1.18, color="#111111", zorder=3)
     def arrow(x0, y0, x1, y1):
-        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=6, lw=0.6, color="black"))
-    box(0.1, 2.4, 2.6, 2.8, "Input\n4 x 128\n(O, H, L, C)")
-    box(3.4, 2.4, 2.2, 2.8, "Conv\nstem\nk = 3")
-    box(6.0, 1.2, 5.0, 5.2, "8 residual blocks\nkernel 5, 64 channels\ndilations\n1, 2, 4, 8, 16, 1, 2, 4", "#dfe9f5", fs=5.4)
-    for x0, x1 in ((2.7, 3.4), (5.6, 6.0)):
-        arrow(x0, 3.8, x1, 3.8)
-    for y, t in ((5.2, "Class heat-map  8 x 128"), (3.0, "Log-width  1 x 128"), (0.8, "Center offset  1 x 128")):
-        box(11.6, y, 5.5, 1.7, t, "#f7e6d5", fs=5.8); arrow(11.0, 3.8, 11.6, y + 0.85)
-    fig.savefig(OUT / "fig_arch.png", dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>,head_length=3.6,head_width=2.1", lw=0.8, color="#1a1a1a", shrinkA=0, shrinkB=0, zorder=4))
+    box(0.15, 2.35, 3.45, 2.9, "Input\n4 × 128\n(O, H, L, C)", fc="#f2f2f2", fs=5.8)
+    box(4.45, 2.35, 2.35, 2.9, "Conv\nstem\nk = 3", fc="#f2f2f2", fs=5.8)
+    box(7.65, 1.15, 5.45, 5.3, "8 residual blocks\nkernel 5, 64 channels\ndilations\n1, 2, 4, 8, 16, 1, 2, 4", fc="#dfe9f5", fs=5.5)
+    arrow(3.65, 3.80, 4.40, 3.80); arrow(6.85, 3.80, 7.60, 3.80)
+    bus_x = 13.75
+    ax.plot([13.15, bus_x], [3.80, 3.80], color="#1a1a1a", lw=0.8, zorder=4)
+    ax.plot([bus_x, bus_x], [1.65, 5.95], color="#1a1a1a", lw=0.8, zorder=4)
+    for y, label in ((5.10, "Class heat-map  8 × 128"), (2.95, "Log-width  1 × 128"), (0.80, "Center offset  1 × 128")):
+        box(14.55, y, 6.25, 1.70, label, fc="#f7e6d5", fs=5.5)
+        arrow(bus_x, y + 0.85, 14.50, y + 0.85)
+    fig.savefig(OUT / "fig_arch.png", dpi=300, bbox_inches="tight", pad_inches=0.03); plt.close(fig)
 
 
 if __name__ == "__main__":
