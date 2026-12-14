@@ -751,6 +751,64 @@ def main():
             rels.remove(rel)
     parts["word/_rels/document.xml.rels"] = etree.tostring(rels, xml_declaration=True, encoding="UTF-8", standalone=True)
 
+
+    # Clean header3.xml so both Word and LibreOffice/PDF render both logos and centered title identically
+    # (unwraps left logo rId1 from Word-only wne:txbxContent, removes broken Telegram INCLUDEPICTURE fields,
+    # uses wrapNone on both logos, and explicitly centers both conference title lines).
+    parts["word/header3.xml"] = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:hdr xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships" '
+        'xmlns:wp="http://purl.oclc.org/ooxml/drawingml/wordprocessingDrawing" '
+        'xmlns:w="http://purl.oclc.org/ooxml/wordprocessingml/main" '
+        'xmlns:a="http://purl.oclc.org/ooxml/drawingml/main" '
+        'xmlns:pic="http://purl.oclc.org/ooxml/drawingml/picture">'
+        '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:rFonts w:eastAsia="MS Mincho"/></w:rPr></w:pPr>'
+        '<w:r><w:rPr><w:noProof/></w:rPr><w:drawing>'
+        '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658239" '
+        'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">'
+        '<wp:simplePos x="0" y="0"/>'
+        '<wp:positionH relativeFrom="margin"><wp:posOffset>210185</wp:posOffset></wp:positionH>'
+        '<wp:positionV relativeFrom="margin"><wp:posOffset>-693695</wp:posOffset></wp:positionV>'
+        '<wp:extent cx="473710" cy="745964"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>'
+        '<wp:docPr id="101" name="ICSPIS Logo"/><wp:cNvGraphicFramePr>'
+        '<a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        '<a:graphic><a:graphicData uri="http://purl.oclc.org/ooxml/drawingml/picture">'
+        '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="ICSPIS Logo"/><pic:cNvPicPr>'
+        '<a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>'
+        '<pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="473710" cy="745964"/></a:xfrm>'
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+        '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+        '<w:r><w:rPr><w:noProof/></w:rPr><w:drawing>'
+        '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251659264" '
+        'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">'
+        '<wp:simplePos x="0" y="0"/>'
+        '<wp:positionH relativeFrom="margin"><wp:posOffset>5712460</wp:posOffset></wp:positionH>'
+        '<wp:positionV relativeFrom="margin"><wp:posOffset>-734695</wp:posOffset></wp:positionV>'
+        '<wp:extent cx="477945" cy="828000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>'
+        '<wp:docPr id="102" name="Shahrood University Logo"/><wp:cNvGraphicFramePr>'
+        '<a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        '<a:graphic><a:graphicData uri="http://purl.oclc.org/ooxml/drawingml/picture">'
+        '<pic:pic><pic:nvPicPr><pic:cNvPr id="2" name="Shahrood University Logo"/><pic:cNvPicPr>'
+        '<a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>'
+        '<pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="477945" cy="828000"/></a:xfrm>'
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+        '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+        '<w:r><w:rPr><w:rFonts w:eastAsia="MS Mincho"/></w:rPr><w:t>12</w:t></w:r>'
+        '<w:r><w:rPr><w:rFonts w:eastAsia="MS Mincho"/><w:vertAlign w:val="superscript"/></w:rPr><w:t>th</w:t></w:r>'
+        '<w:r><w:rPr><w:rFonts w:eastAsia="MS Mincho"/></w:rPr>'
+        '<w:t xml:space="preserve"> International Conference on Signal Processing &amp; Intelligent Systems</w:t></w:r>'
+        '</w:p>'
+        '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:rFonts w:eastAsia="MS Mincho"/></w:rPr></w:pPr>'
+        '<w:r><w:rPr><w:rFonts w:eastAsia="MS Mincho"/></w:rPr>'
+        '<w:t>Shahrood University of Technology, December 30-31, 2026</w:t></w:r>'
+        '</w:p>'
+        '<w:p><w:pPr><w:pStyle w:val="Header"/></w:pPr></w:p>'
+        '</w:hdr>'
+    ).encode("utf-8")
+
     core = parts["docProps/core.xml"].decode("utf-8")
     core = re.sub(r"<dc:title>.*?</dc:title>", f"<dc:title>{TITLE}</dc:title>", core)
     core = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>Mahdi Mohammadiha, Mahdi Bahaghighat, Alireza Asl Nemati</dc:creator>", core)
